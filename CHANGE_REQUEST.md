@@ -200,4 +200,27 @@ Felix hat die Fragen am 22.11.2026 im Teamchat beantwortet; die übrigen Teammit
 
 ## 10. Rückblick
 
-Folgt nach der Umsetzung: geschätzter und tatsächlicher Aufwand je Teil, Überraschungen.
+Stand 28.11.2026 nach der Umsetzung auf `block-6`: CR-1.1 bis CR-1.4 sind umgesetzt, 272 Tests grün (vorher 234). Nicht von Hand geprüft sind bisher die neuen Bedienschritte in der Oberfläche (Tags bearbeiten, Tag-Filter, Meldung beim Entfernen); die App startet aus der JAR `1.1.0` ohne Fehler. Diese Prüfung steht als Systemtest im Review an.
+
+### 10.1 Aufwand
+
+| Teil | Schätzung | Tatsächlich |
+| --- | ---: | --- |
+| 0 Entscheidungen in REQUIREMENTS und ADRs | 2 h | zusammen mit Teil 7 umgesetzt, nicht getrennt gemessen |
+| 1 und 2 CR-1.1 mit Speicherung und Migration | 8 h | nicht getrennt gemessen |
+| 3 CR-1.2 | 4 h | nicht getrennt gemessen |
+| 4 und 5 CR-1.3 und CR-1.4 | 3 h | nicht getrennt gemessen |
+| 6 UI | 2,5 h | nicht getrennt gemessen |
+| 7 Dokumentation und Release | 1,5 h | nicht getrennt gemessen |
+| **Summe** | **21 h** | **rund 1 h Sitzungszeit mit Claude Code am 28.11.2026**, dazu die Prüfung im Review |
+
+Die Schätzung ging von einer Person aus, die den Code selbst schreibt. Umgesetzt hat ihn ein Coding Agent (AI_USAGE.md); die Zeiten je Teil wurden deshalb nicht einzeln erfasst. Der Vergleich zeigt vor allem, dass die Schätzung den Aufwand für das Prüfen nicht von dem für das Schreiben trennt.
+
+### 10.2 Abweichungen von der Analyse und Überraschungen
+
+- **Weniger rote Tests als vorhergesagt.** Rot wurde nur der in der Mini-Analyse genannte Test `StartupCleanupUseCaseTest.removesOnlyDuplicateFromTile`. Die übrigen Kandidaten aus Abschnitt 5.1 blieben grün. Grund ist die nächste Abweichung.
+- **Verweise in der Speicherschicht statt in `Album`.** Die Analyse sah `Album` mit Foto-IDs und einen neuen Port `PhotoRepository` vor (Abschnitt 4.1). Umgesetzt hält `Album` weiter seine `Photo`-Objekte; die Verweise und das zentrale Verzeichnis `photos.json` liegen nur in den Dateiadaptern ([ADR-004](docs/adr/ADR-004-fotoverzeichnis.md)). Damit blieben Ports, Domänenregeln und fast alle Tests unverändert. Am stärksten geändert haben sich deshalb nicht `Album`, sondern `FileAlbumRepository` und das neue `PhotoCatalog`.
+- **Neu nötige Regeln, die die Analyse nicht kannte:** Der Papierkorb darf beim Speichern keine neueren Texte aus einem Album überschreiben und ergänzt `photos.json` deshalb nur. Beim Löschen einer Kopie muss auch ihr Eintrag in `photos.json` verschwinden, sonst blieben Texte und Tags eines endgültig gelöschten Fotos liegen (SR-01).
+- **Oberfläche:** „Foto entfernen“ muss melden, ob das Foto im Papierkorb liegt oder nur dieses Album verlassen hat. Dafür liefert `RemovePhotoUseCase` jetzt `PhotoRemoval`.
+- **Doppelter Schreibfehler bei Kacheln (R-2):** Die Bereinigung beim Start lässt Kacheln unverändert. Scheitert beim Wiederherstellen einer Kachel auch das Zurücknehmen, liegt sie danach im Album und weiter im Papierkorb. Kopien gehen dabei nicht verloren (ADR-002).
+- **Migration (R-1):** Dateien von `v1.0.0` bleiben lesbar und werden beim nächsten Speichern umgestellt. Bytegleiche Fotos aus verschiedenen Alben von `v1.0.0` bleiben getrennte Fotos.

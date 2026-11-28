@@ -9,7 +9,7 @@
 | [3](#block-3-architektur-und-entwurf) | Architektur und Entwurf | [ARCHITECTURE.md](ARCHITECTURE.md), Klassen- und Sequenzdiagramm, mindestens ein ADR und Projektgerüst | `block-3` | ✅ 12.11.2026 |
 | [4](#block-4-implementierung-und-git) | Implementierung und Git | Pflichtfunktionalität, Build, Reviews und CI; Release `v0.1.0` | `block-4`, `v0.1.0` | ✅ 18.11.2026 |
 | [5](#block-5-tests-und-qualität) | Tests und Qualität | [TESTING.md](TESTING.md), Unit- und Integrationstests, 2 Blackbox-Verfahren, Usability-Protokoll und Evaluation Set; Release `v1.0.0` | `block-5`, `v1.0.0` | ✅ 20.11.2026 |
-| [6](#block-6-whitebox-change-request-und-refactoring) | Change Request und Refactoring | Impact Analysis in [CHANGE_REQUEST.md](CHANGE_REQUEST.md), Coverage-Interpretation, [REFACTORING.md](docs/REFACTORING.md) und Umsetzung des Change Requests; Release `v1.1.0` | `block-6`, `v1.1.0` | ☐ |
+| [6](#block-6-whitebox-change-request-und-refactoring) | Change Request und Refactoring | Impact Analysis in [CHANGE_REQUEST.md](CHANGE_REQUEST.md), Coverage-Interpretation, [REFACTORING.md](docs/REFACTORING.md) und Umsetzung des Change Requests; Release `v1.1.0` | `block-6`, `v1.1.0` | ✅ 28.11.2026 |
 | [7](#block-7-risiken-release-entscheidung-und-präsentation) | Risiken und Präsentation | [RISK_ANALYSIS.md](RISK_ANALYSIS.md), begründete Release-Entscheidung und Abschlusspräsentation | `block-7`, `final` | ☐ |
 
 Release-Versionen werden in `pom.xml`, den JAR-Namen der [README](README.md) und [CHANGELOG.md](CHANGELOG.md) vor dem jeweiligen Merge angepasst. Block- und Release-Tags zeigen auf denselben Merge-Commit. Nach Block 7 zeigt `final` zunächst auf den Block-7-Merge, nach dem Abschlussreview auf den neuesten geprüften Commit auf `main`. Der verbindliche Abgabetag `final` muss laut [Projektbeschreibung](docs/task_description/Projektbeschreibung_Photo_Album.md) spätestens am **23. November** vorliegen.
@@ -417,7 +417,7 @@ Die Listen ab Block 2 sind Arbeitslisten. Ein vorhandener Entwurf erfüllt einen
 
 > **Dateien:** Regressionstestdateien · [TESTING.md](TESTING.md).
 
-- [ ] **Change Request und Refactoring durch Regressionstests absichern:** Vorhandenes und fachlich geändertes Verhalten mit passenden Tests absichern. ([PB §10](docs/task_description/Projektbeschreibung_Photo_Album.md#10-testing-und-qualitätssicherung-block-5-und-6); [PB §12](docs/task_description/Projektbeschreibung_Photo_Album.md#12-wartung-und-refactoring-block-6))
+- [x] **Change Request und Refactoring durch Regressionstests absichern:** Vorhandenes und fachlich geändertes Verhalten mit passenden Tests absichern. ([PB §10](docs/task_description/Projektbeschreibung_Photo_Album.md#10-testing-und-qualitätssicherung-block-5-und-6); [PB §12](docs/task_description/Projektbeschreibung_Photo_Album.md#12-wartung-und-refactoring-block-6))
 
 #### 2. Change Request analysieren und umsetzen
 
@@ -432,11 +432,11 @@ Die Listen ab Block 2 sind Arbeitslisten. Ein vorhandener Entwurf erfüllt einen
 
 > **Dateien:** Betroffene Quellcode- und Testdateien · [REQUIREMENTS.md](REQUIREMENTS.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [docs/adr/](docs/adr/) · [TESTING.md](TESTING.md).
 
-- [ ] **Change Request nach der Impact Analysis bis Block 7 umsetzen:** Zunächst die Analyse fertigstellen, danach den tatsächlichen CR auf dieser Grundlage umsetzen; betroffene Anforderungen, Architektur, Datenmodell und Tests berücksichtigen. Umsetzung und Release `v1.1.0` bis Block 7 abschließen. Eine unvollständige Umsetzung ehrlich dokumentieren. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6); [Block 6, S. 11](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=11))
+- [x] **Change Request nach der Impact Analysis bis Block 7 umsetzen:** Zunächst die Analyse fertigstellen, danach den tatsächlichen CR auf dieser Grundlage umsetzen; betroffene Anforderungen, Architektur, Datenmodell und Tests berücksichtigen. Umsetzung und Release `v1.1.0` bis Block 7 abschließen. Eine unvollständige Umsetzung ehrlich dokumentieren. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6); [Block 6, S. 11](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=11))
 
 > **Dateien:** [CHANGE_REQUEST.md](CHANGE_REQUEST.md)
 
-- [ ] **Rückblick nach der Umsetzung dokumentieren:** Geschätzten und tatsächlichen Aufwand sowie Überraschungen in [CHANGE_REQUEST.md](CHANGE_REQUEST.md) gegenüberstellen. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6))
+- [x] **Rückblick nach der Umsetzung dokumentieren:** Geschätzten und tatsächlichen Aufwand sowie Überraschungen in [CHANGE_REQUEST.md](CHANGE_REQUEST.md) gegenüberstellen. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6))
 
 #### 3. Refactoring
 
@@ -460,7 +460,7 @@ Die Listen ab Block 2 sind Arbeitslisten. Ein vorhandener Entwurf erfüllt einen
 > **Dateien:** [CHANGE_REQUEST.md](CHANGE_REQUEST.md) · [docs/REFACTORING.md](docs/REFACTORING.md) · [TESTING.md](TESTING.md) · `pom.xml` · [README.md](README.md) · [CHANGELOG.md](CHANGELOG.md) · geänderte Quellcode- und Testdateien.
 > **Nachweise:** PR, Reviews, CI und Git-Tags.
 
-- [ ] **Abschlussstand für den PR vorbereiten:** Projektversion in `pom.xml` auf `1.1.0` setzen, die JAR-Namen in der [README](README.md) aktualisieren und Änderungen für `v1.1.0` in [CHANGELOG.md](CHANGELOG.md) festhalten. Kanban-Board und Sammel-Issue abgleichen, Aufgaben abhaken, Erledigt-Datum in der [Roadmap](ROADMAP.md) eintragen und den Stand auf den Arbeitsbranch pushen.
+- [x] **Abschlussstand für den PR vorbereiten:** Projektversion in `pom.xml` auf `1.1.0` setzen, die JAR-Namen in der [README](README.md) aktualisieren und Änderungen für `v1.1.0` in [CHANGELOG.md](CHANGELOG.md) festhalten. Kanban-Board und Sammel-Issue abgleichen, Aufgaben abhaken, Erledigt-Datum in der [Roadmap](ROADMAP.md) eintragen und den Stand auf den Arbeitsbranch pushen.
 - **Änderungen über PR, Review und grüne CI zusammenführen:** Tests, Analyse, Refactoring-Dokumentation und umgesetzten Stand im Repository zusammenführen. ([PB §9](docs/task_description/Projektbeschreibung_Photo_Album.md#9-implementierung-git-und-ci-block-4); [PB §10](docs/task_description/Projektbeschreibung_Photo_Album.md#10-testing-und-qualitätssicherung-block-5-und-6); [PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6); [PB §12](docs/task_description/Projektbeschreibung_Photo_Album.md#12-wartung-und-refactoring-block-6))
 - **Release `v1.1.0` erstellen und `block-6` setzen:** Beide Tags auf den Merge-Commit des umgesetzten Change Requests setzen und bis Block 7 auf GitHub pushen. ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine); [PB §9](docs/task_description/Projektbeschreibung_Photo_Album.md#9-implementierung-git-und-ci-block-4); [Block 6, S. 11](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=11))
 

@@ -1,6 +1,8 @@
 # ADR-001: Speicherung als JSON-Dateien hinter Ports
 
-**Status:** akzeptiert · **Datum:** 10.11.2026 · **geändert:** 17.11.2026
+**Status:** akzeptiert, in Teilen ersetzt durch [ADR-004](ADR-004-fotoverzeichnis.md) · **Datum:** 10.11.2026 · **geändert:** 28.11.2026
+
+> Seit `v1.1.0` (CR-1) stehen die Fotos samt Texten und Tags in `photos.json`; Albumdateien und `trash.json` enthalten nur Foto-IDs. Die Angaben zu den Albumdateien unten beschreiben den Stand von `v1.0.0`.
 
 ## Kontext
 

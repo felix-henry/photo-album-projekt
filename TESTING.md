@@ -87,6 +87,24 @@ Jeder automatisierte Test mit AK-Bezug nennt seine AK-ID am Anfang von `@Display
 | AK-SR01.4 | Szenario aus dem AK | `DeletePermanentlyUseCaseTest.reportsPartialSuccessForTile`<br>`TrashTest.keepsPhotosThatWereNotDeleted` |
 | AK-SR01.6 | Grenzwertanalyse | `ListTrashUseCaseTest.keepsDueEntryWhenCopyCannotBeDeleted`<br>`RestoreTrashEntryUseCaseTest.refusesDueEntryAndCleansItUp`<br>`RestoreTrashEntryUseCaseTest.keepsDueEntryBlockedWhenCleanupFails`<br>`StartupCleanupUseCaseTest.keepsDueEntryWhoseCopyCannotBeDeleted`<br>`TrashEntryTest.isNotDueOneSecondBeforeDeadline`<br>`TrashTest.refusesDueEntry` |
 
+Akzeptanzkriterien aus CR-1 (`v1.1.0`, Abschnitt 4.4):
+
+| AK | Verfahren | Testmethode |
+| --- | --- | --- |
+| AK-11.1 | Szenario aus dem AK | `SharedPhotoUseCaseTest.linksByteIdenticalPhotoFromOtherAlbum`<br>`PersistenceIntegrationTest.sharedPhotoSurvivesRemovalFromOneAlbum` |
+| AK-11.2 | Szenario aus dem AK | `PhotoCatalogTest.sharesTextsBetweenAlbums` |
+| AK-11.3 | Szenario aus dem AK | `SharedPhotoUseCaseTest.removesSharedPhotoOnlyFromOneAlbum`<br>`SharedPhotoUseCaseTest.keepsSharedPhotoWhenRemovalCannotBeSaved`<br>`PersistenceIntegrationTest.sharedPhotoSurvivesRemovalFromOneAlbum` |
+| AK-11.4 | Szenario aus dem AK | `SharedPhotoUseCaseTest.movesPhotoToTrashFromLastAlbum`<br>`SharedPhotoUseCaseTest.deletingTileKeepsCopyOfSharedPhoto` |
+| AK-11.5 | Grenzwertanalyse | `SharedPhotoUseCaseTest.rejectsLinkIntoFullAlbum` |
+| AK-11.6 | Szenario aus dem AK | `SharedPhotoUseCaseTest.createsNewPhotoWhenTwinIsOnlyInTrash` |
+| AK-12.1 | Grenzwertanalyse | `PhotoTagTest.acceptsFifthTagInNormalizedForm`<br>`EditPhotoTagsUseCaseTest.savesTags` |
+| AK-12.2 | Grenzwertanalyse | `PhotoTagTest.rejectsSixthTag`<br>`EditPhotoTagsUseCaseTest.rejectsSixTags` |
+| AK-12.3 | Äquivalenzklassen | `PhotoTagTest.rejectsTagDifferingOnlyInCase`<br>`EditPhotoTagsUseCaseTest.rejectsDuplicateTag` |
+| AK-12.4 | Grenzwertanalyse | `PhotoTagTest.checksTagLength` (0, 1, 20, 21 Zeichen)<br>`EditPhotoTagsUseCaseTest.rejectsEmptyTag`<br>`EditPhotoTagsUseCaseTest.rejectsTooLongTag` |
+| AK-12.5 | Szenario aus dem AK | `PhotoTagTest.removesOneTag` |
+| AK-13.1 | Äquivalenzklassen | `EditPhotoTagsUseCaseTest.filtersByTagIgnoringCase` |
+| AK-13.2 | Grenzwertanalyse | `EditPhotoTagsUseCaseTest.showsNoPhotosWithoutHit` |
+
 Nicht automatisiert geprüft:
 
 | AK | Nachweis |
@@ -161,7 +179,7 @@ Bei jeder Ablehnung bleiben Album und App-Kopien unverändert (NFA-01). Über 20
 
 ### 4.1 Unit-Tests für Domäne und Use Cases
 
-Domäne und Use Cases haben 164 Unit-Tests (55 in `domain`, 109 in `application`). Sie laufen gegen Fakes, ohne Oberfläche, ohne echte Dateien und mit fester Uhr statt Wartezeit (NFA-05). Jeder Fehlerfalltest prüft neben der Meldung auch, dass Album, Papierkorb und App-Kopien unverändert bleiben (NFA-01, AK-N01.1).
+Domäne und Use Cases haben 196 Unit-Tests (68 in `domain`, 128 in `application`; Stand `v1.1.0`, in Block 5 waren es 164). Sie laufen gegen Fakes, ohne Oberfläche, ohne echte Dateien und mit fester Uhr statt Wartezeit (NFA-05). Jeder Fehlerfalltest prüft neben der Meldung auch, dass Album, Papierkorb und App-Kopien unverändert bleiben (NFA-01, AK-N01.1).
 
 Die folgenden Tests decken die fünf Regelgruppen aus NFA-05 ab und sind mit `@Tag` als Normal-, Fehler- oder Grenzfall gekennzeichnet. Dazu kommen die acht Lab-Tests aus Abschnitt 3.
 
@@ -195,6 +213,19 @@ Die Konflikte beim Wiederherstellen eines Einzelfotos (AK-09.5) prüfen `Restore
 ### 4.3 UI-Adapter als zweite Integration
 
 Geprüft, aber nicht als Integrationstest genutzt. Die Fenster (`AlbumOverviewWindow`, `AlbumWindow`, `TrashWindow`) rufen die Use Cases direkt auf und enthalten außer Anzeige und Rückfragen keine eigene Logik. Ohne echtes Fenster prüfbar ist die Logik im UI-Adapter nur in `ImageBuffer`, `ImageDecoder` und in `PhotoFileChooser` (Startordner und Zurücksetzen des Filters); alle drei haben Unit-Tests (AK-N03.2, AK-08.3, #42). Für die Fenster bräuchte ein Test einen Bildschirm, den die CI nicht hat. Sie werden deshalb im Systemtest (Abschnitt 5) geprüft. Die beiden Integrationstests in 4.2 prüfen Persistenz, Serialisierung und Pfade, wie die Folie es verlangt.
+
+### 4.4 Regressionstests für Change Request und Refactoring (Block 6)
+
+Das Refactoring (`AlbumLookup`, `Album.findPhoto`, [docs/REFACTORING.md](docs/REFACTORING.md)) änderte keinen Test; nach jedem Schritt liefen alle 234 Tests grün. Der Change Request CR-1 ([CHANGE_REQUEST.md](CHANGE_REQUEST.md)) wurde gegen dieselbe Suite umgesetzt:
+
+| Regression | Ergebnis |
+| --- | --- |
+| Rot geworden, wie in der Impact Analysis vorhergesagt | `StartupCleanupUseCaseTest.removesOnlyDuplicateFromTile`: Die Regel aus A-11 hätte ein geteiltes Foto aus einer Kachel genommen. Der Test heißt jetzt `keepsSharedPhotoInTile` und prüft das neue Verhalten: Kachel und Kopie bleiben vollständig (CR-1.2, ADR-002). |
+| Nur angepasst, fachlich unverändert | `RemovePhotoUseCaseTest` (Ergebnistyp `PhotoRemoval`), `PersistenceIntegrationTest.duplicateIsDetectedAfterRestart` (`PhotoSummary` mit Tags), die Fakes `InMemoryAlbumRepository` und `InMemoryTrashRepository` (kopieren die Tags mit) |
+| Unverändert grün | alle übrigen Tests, darunter Duplikat je Album (AK-06.x), Höchstzahl (AK-07.x), Papierkorbfristen (AK-SR01.3, AK-SR01.6), Wiederherstellen (AK-04.x, AK-09.x), Teilerfolg (AK-SR01.4) und die Dateiadapter mit dem neuen Format |
+| Neu | 38 Tests für CR-1: `PhotoTagTest`, `EditPhotoTagsUseCaseTest`, `SharedPhotoUseCaseTest`, `PhotoCatalogTest` (Fotoverzeichnis und Migration von `v1.0.0`) und `PersistenceIntegrationTest.sharedPhotoSurvivesRemovalFromOneAlbum`. Vorher kamen in Block 6 die drei Domänentests aus Abschnitt 8.1 hinzu. |
+
+Die Migration von `v1.0.0` prüfen `PhotoCatalogTest.migratesAlbumFileOfVersionOne` und `PhotoCatalogTest.readsTrashFileOfVersionOne` mit Dateien im alten Format (Risiko R-1).
 
 ## 5. Systemtests und Usability
 
@@ -326,24 +357,24 @@ NFA-03 ist auf allen fünf Laptops erfüllt. Der langsamste Wert liegt bei 327 m
 
 ## 8. Coverage mit JaCoCo
 
-JaCoCo läuft bei jedem `./mvnw verify` mit. Der Report liegt danach unter `target/site/jacoco/index.html`; die CI lädt ihn als Artefakt `jacoco-report` hoch. Stand `block-6` mit 234 Tests (ohne die Performance-Messung). In Klammern der Wert aus Block 5 mit 231 Tests, wo er sich geändert hat:
+JaCoCo läuft bei jedem `./mvnw verify` mit. Der Report liegt danach unter `target/site/jacoco/index.html`; die CI lädt ihn als Artefakt `jacoco-report` hoch. Stand `block-6` nach CR-1 mit 272 Tests (ohne die Performance-Messung). In Klammern der Wert aus Block 5 mit 231 Tests, wo er sich geändert hat:
 
 | Schicht | Anweisungen | Zweige | Zeilen |
 | --- | ---: | ---: | ---: |
 | `domain` | 98 % (96 %) | 100 % (92 %) | 100 % (98 %) |
 | `application` | 96 % | 91 % | 96 % |
-| `infrastructure` | 91 % | 76 % | 90 % |
-| `ui` | 9 % | 11 % | 9 % |
+| `infrastructure` | 91 % | 80 % (76 %) | 91 % (90 %) |
+| `ui` | 8 % (9 %) | 10 % (11 %) | 8 % (9 %) |
 | `Main` | 0 % | – | 0 % |
-| gesamt | 57 % | 60 % (59 %) | 62 % |
+| gesamt | 59 % (57 %) | 62 % (59 %) | 63 % (62 %) |
 
-**Interpretation je Schicht.** Domäne und Use Cases tragen alle Geschäftsregeln und sind fast vollständig abgedeckt, wie NFA-05 es verlangt. Die in Block 5 fehlenden Zweige der Domäne waren Abwehrprüfungen; seit Block 6 sind sie getestet (Abschnitt 8.1). In der Infrastruktur fehlen Zweige beim Lesen beschädigter Dateien: Die Prüfung auf fehlende Felder in `TrashEntryFile` ist nur für einen Teil der Felder getestet. Die Oberfläche ist kaum abgedeckt, weil ihre Fenster einen Bildschirm brauchen, den die CI nicht hat. Abgedeckt sind dort nur `ImageBuffer`, `ImageDecoder` und Startordner und Filter in `PhotoFileChooser`; die Fenster prüfen die Systemtests in Abschnitt 5.1. Die Coverage zeigt nur, welcher Code bei den Tests lief, nicht, ob die Assertions das richtige Verhalten prüfen. Deshalb sind die Tests den AK zugeordnet (Abschnitt 2), und die Fehlerfalltests prüfen den Zustand.
+**Interpretation je Schicht.** Domäne und Use Cases tragen alle Geschäftsregeln und sind fast vollständig abgedeckt, wie NFA-05 es verlangt. Die in Block 5 fehlenden Zweige der Domäne waren Abwehrprüfungen; seit Block 6 sind sie getestet (Abschnitt 8.1). In der Infrastruktur fehlen Zweige beim Lesen beschädigter Dateien: Die Prüfung auf fehlende Felder in `TrashEntryFile` ist nur für einen Teil der Felder getestet. Die Oberfläche ist kaum abgedeckt, weil ihre Fenster einen Bildschirm brauchen, den die CI nicht hat; mit Tags und Filter in `AlbumWindow` ist ihr Anteil weiter leicht gesunken. Die Logik dafür liegt deshalb in `EditPhotoTagsUseCase` und `OpenAlbumUseCase` und ist dort getestet. Abgedeckt sind dort nur `ImageBuffer`, `ImageDecoder` und Startordner und Filter in `PhotoFileChooser`; die Fenster prüfen die Systemtests in Abschnitt 5.1. Die Coverage zeigt nur, welcher Code bei den Tests lief, nicht, ob die Assertions das richtige Verhalten prüfen. Deshalb sind die Tests den AK zugeordnet (Abschnitt 2), und die Fehlerfalltests prüfen den Zustand.
 
 **Drei Klassen mit der niedrigsten Branch-Coverage:**
 
 | Klasse | Branch-Coverage | Grund |
 | --- | ---: | --- |
-| `ui.AlbumWindow` | 0 % (0 von 32) | Swing-Fenster, nur im Systemtest geprüft |
+| `ui.AlbumWindow` | 0 % (0 von 54) | Swing-Fenster, nur im Systemtest geprüft; seit CR-1 mit Tags und Filter |
 | `ui.TrashWindow` | 0 % (0 von 28) | Swing-Fenster, nur im Systemtest geprüft |
 | `ui.AlbumOverviewWindow` | 0 % (0 von 26) | Swing-Fenster, nur im Systemtest geprüft |
 
