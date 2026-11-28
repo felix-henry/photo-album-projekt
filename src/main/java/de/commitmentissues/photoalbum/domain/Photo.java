@@ -1,9 +1,13 @@
 package de.commitmentissues.photoalbum.domain;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
- * Ein Foto in einem Album. Der Inhaltshash erkennt bytegleiche Bilder (A-01).
+ * Ein Foto mit seiner App-Kopie. Es kann in mehreren Alben liegen (FA-11). Der Inhaltshash erkennt bytegleiche
+ * Bilder (A-01).
  * Titel und Beschreibung sind optional und lassen sich unabhängig voneinander ändern und
  * leeren (FA-10, A-04). Ein leerer Text bedeutet: kein Titel bzw. keine Beschreibung.
  */
@@ -11,17 +15,20 @@ public class Photo {
 
     static final int MAX_TITLE_LENGTH = 100;
     static final int MAX_DESCRIPTION_LENGTH = 500;
+    static final int MAX_TAGS = 5;
+    static final int MAX_TAG_LENGTH = 20;
 
     private final PhotoId id;
     private final String contentHash;
     private String title;
     private String description;
+    private List<String> tags;
 
     public Photo(String contentHash) {
-        this(PhotoId.newId(), contentHash, "", "");
+        this(PhotoId.newId(), contentHash, "", "", List.of());
     }
 
-    private Photo(PhotoId id, String contentHash, String title, String description) {
+    private Photo(PhotoId id, String contentHash, String title, String description, List<String> tags) {
         this.id = Objects.requireNonNull(id, "id");
         this.contentHash = Objects.requireNonNull(contentHash, "contentHash");
         if (contentHash.isBlank()) {
@@ -29,6 +36,7 @@ public class Photo {
         }
         this.title = checkTitle(title);
         this.description = checkDescription(description);
+        this.tags = checkTags(tags);
     }
 
     /**
@@ -42,7 +50,15 @@ public class Photo {
      * Stellt ein gespeichertes Foto mit seiner bisherigen ID, seinem Titel und seiner Beschreibung wieder her.
      */
     public static Photo restore(PhotoId id, String contentHash, String title, String description) {
-        return new Photo(id, contentHash, title, description);
+        return restore(id, contentHash, title, description, List.of());
+    }
+
+    /**
+     * Stellt ein gespeichertes Foto mit Texten und Tags wieder her (FA-12). Die Tagregeln gelten auch hier.
+     */
+    public static Photo restore(PhotoId id, String contentHash, String title, String description,
+            List<String> tags) {
+        return new Photo(id, contentHash, title, description, tags);
     }
 
     public PhotoId getId() {
@@ -59,6 +75,29 @@ public class Photo {
 
     public String getDescription() {
         return description;
+    }
+
+    /**
+     * Die Tags in Kleinbuchstaben, in der Reihenfolge der Eingabe (FA-12, A-13).
+     */
+    public List<String> getTags() {
+        return tags;
+    }
+
+    /**
+     * Ersetzt alle Tags (FA-12). Zuweisen und Entfernen laufen über die neue Liste. Verletzt ein Tag eine
+     * Regel, bleiben die bisherigen Tags unverändert.
+     */
+    public void changeTags(List<String> newTags) {
+        this.tags = checkTags(newTags);
+    }
+
+    /**
+     * Bringt einen Tag in die gespeicherte Form: ohne äußere Leerzeichen, in Kleinbuchstaben (A-13). Auch
+     * der Filter nutzt diese Form (FA-13).
+     */
+    public static String normalizeTag(String tag) {
+        return Objects.requireNonNull(tag, "tag").strip().toLowerCase(Locale.ROOT);
     }
 
     public void changeTitle(String newTitle) {
@@ -79,6 +118,29 @@ public class Photo {
             throw new DomainException(Violation.PHOTO_TITLE_TOO_LONG);
         }
         return title;
+    }
+
+    private static List<String> checkTags(List<String> tags) {
+        Objects.requireNonNull(tags, "tags");
+        if (tags.size() > MAX_TAGS) {
+            throw new DomainException(Violation.TOO_MANY_TAGS);
+        }
+        List<String> checked = new ArrayList<>();
+        for (String tag : tags) {
+            String normalized = normalizeTag(tag);
+            int length = TextLength.count(normalized);
+            if (length == 0) {
+                throw new DomainException(Violation.TAG_EMPTY);
+            }
+            if (length > MAX_TAG_LENGTH) {
+                throw new DomainException(Violation.TAG_TOO_LONG);
+            }
+            if (checked.contains(normalized)) {
+                throw new DomainException(Violation.TAG_DUPLICATE);
+            }
+            checked.add(normalized);
+        }
+        return List.copyOf(checked);
     }
 
     private static String checkDescription(String description) {
