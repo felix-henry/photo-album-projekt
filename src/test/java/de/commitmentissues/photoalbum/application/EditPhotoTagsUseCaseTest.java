@@ -56,6 +56,34 @@ class EditPhotoTagsUseCaseTest {
     }
 
     @Test
+    @DisplayName("AK-12.4: Ein leerer Tag wird mit Meldung abgelehnt")
+    @Tag("grenzfall")
+    void rejectsEmptyTag() {
+        Result<PhotoSummary> result = editTags.execute(urlaub.getId().value(), photoId(0), List.of("meer", " "));
+
+        assertEquals("Ein Tag darf nicht leer sein.", result.getMessage());
+        assertEquals(List.of(), openedPhotos("").get(0).tags());
+    }
+
+    @Test
+    @DisplayName("AK-12.4: Ein Tag mit 21 Zeichen wird mit Meldung abgelehnt")
+    @Tag("grenzfall")
+    void rejectsTooLongTag() {
+        Result<PhotoSummary> result = editTags.execute(urlaub.getId().value(), photoId(0), List.of("a".repeat(21)));
+
+        assertEquals("Ein Tag darf höchstens 20 Zeichen lang sein.", result.getMessage());
+        assertEquals(List.of(), openedPhotos("").get(0).tags());
+    }
+
+    @Test
+    @DisplayName("Ein unbekanntes Album wird mit Meldung abgelehnt")
+    void reportsUnknownAlbum() {
+        Result<PhotoSummary> result = editTags.execute(UUID.randomUUID(), photoId(0), List.of("meer"));
+
+        assertEquals("Das Album wurde nicht gefunden.", result.getMessage());
+    }
+
+    @Test
     @DisplayName("ADR-002: Bei einem Speicherfehler bleiben die gespeicherten Tags unverändert")
     @Tag("fehlerfall")
     void reportsSaveFailure() {
