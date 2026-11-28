@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -21,18 +22,22 @@ import de.commitmentissues.photoalbum.domain.AlbumId;
 import de.commitmentissues.photoalbum.domain.DomainException;
 
 /**
- * Speichert jedes Album samt seiner Fotos als eigene JSON-Datei {@code albums/<AlbumId>.json}
- * (ADR-001, ADR-003). Passt die ID in der Datei nicht zum Dateinamen, gilt die Datei als unlesbar.
+ * Speichert jedes Album als eigene JSON-Datei {@code albums/<AlbumId>.json} mit den IDs seiner Fotos; die Fotos
+ * selbst stehen in {@code photos.json} (ADR-001, ADR-003, ADR-004). Passt die ID in der Datei nicht zum
+ * Dateinamen, gilt die Datei als unlesbar. Albumdateien von {@code v1.0.0} mit eingebetteten Fotos bleiben
+ * lesbar und werden beim nächsten Speichern umgestellt.
  */
 public class FileAlbumRepository implements AlbumRepository {
 
     private static final String SUFFIX = ".json";
 
     private final Path directory;
+    private final PhotoCatalog catalog;
     private final Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     public FileAlbumRepository(Path dataDirectory) {
         this.directory = dataDirectory.resolve("albums");
+        this.catalog = new PhotoCatalog(dataDirectory);
     }
 
     @Override
@@ -41,7 +46,7 @@ public class FileAlbumRepository implements AlbumRepository {
         if (Files.notExists(file)) {
             return Optional.empty();
         }
-        return Optional.of(read(file));
+        return Optional.of(read(file, catalog.load()));
     }
 
     @Override
@@ -49,10 +54,11 @@ public class FileAlbumRepository implements AlbumRepository {
         if (Files.notExists(directory)) {
             return List.of();
         }
+        Map<String, PhotoFile> photos = catalog.load();
         List<Album> albums = new ArrayList<>();
         try (Stream<Path> files = Files.list(directory)) {
             for (Path file : files.filter(FileAlbumRepository::isAlbumFile).sorted().toList()) {
-                albums.add(read(file));
+                albums.add(read(file, photos));
             }
         } catch (IOException e) {
             throw new StorageException("Der Albumordner ist nicht lesbar: " + directory, e);
@@ -63,6 +69,8 @@ public class FileAlbumRepository implements AlbumRepository {
     @Override
     public void save(Album album) {
         Path target = fileFor(album.getId());
+        // Zuerst die Fotos: Scheitert danach die Albumdatei, verweist nichts auf einen fehlenden Eintrag (ADR-004).
+        catalog.put(album.getPhotos(), true);
         try {
             AtomicFile.write(target, gson.toJson(AlbumFile.of(album)));
         } catch (IOException e) {
@@ -84,7 +92,7 @@ public class FileAlbumRepository implements AlbumRepository {
         return directory.resolve(id.value() + SUFFIX);
     }
 
-    private Album read(Path file) {
+    private Album read(Path file, Map<String, PhotoFile> photos) {
         try {
             AlbumFile data = gson.fromJson(Files.readString(file, StandardCharsets.UTF_8), AlbumFile.class);
             if (data == null || data.id() == null || data.name() == null) {
@@ -94,7 +102,9 @@ public class FileAlbumRepository implements AlbumRepository {
             if (!file.getFileName().toString().equals(id.value() + SUFFIX)) {
                 throw new StorageException("Die ID in der Albumdatei passt nicht zum Dateinamen: " + file);
             }
-            return Album.restore(id, data.name(), PhotoFile.toPhotos(data.photos()));
+            return Album.restore(id, data.name(), data.photoIds() != null
+                    ? PhotoCatalog.resolve(data.photoIds(), photos)
+                    : PhotoFile.toPhotos(data.photos()));
         } catch (IOException | JsonParseException | IllegalArgumentException | DomainException e) {
             throw new StorageException("Die Albumdatei ist nicht lesbar: " + file, e);
         }

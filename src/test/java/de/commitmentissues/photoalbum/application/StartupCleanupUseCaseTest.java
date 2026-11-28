@@ -43,19 +43,21 @@ class StartupCleanupUseCaseTest {
     }
 
     @Test
-    @DisplayName("A-11: Aus einer Kachel kommt nur das doppelte Foto heraus, das andere bleibt im Papierkorb")
-    void removesOnlyDuplicateFromTile() {
+    @DisplayName("CR-1.2, A-11: Eine Kachel behält ein Foto, das auch in einem aktiven Album liegt, samt Kopie")
+    void keepsSharedPhotoInTile() {
         Album urlaub = savedAlbum("Urlaub", "hash-1");
-        Photo duplicate = Photo.restore(urlaub.getPhotos().get(0).getId(), "hash-1");
+        Photo shared = Photo.restore(urlaub.getPhotos().get(0).getId(), "hash-1");
         Photo other = new Photo("hash-2");
         Trash content = new Trash(List.of());
-        content.moveAlbum(Album.restore(AlbumId.newId(), "Alt", List.of(duplicate, other)), DELETED);
+        content.moveAlbum(Album.restore(AlbumId.newId(), "Alt", List.of(shared, other)), DELETED);
         trash.save(content);
         photos.put(other.getId(), BYTES);
 
         useCase.execute(NOW);
 
-        assertEquals(List.of(other.getId()), trash.entries().get(0).getPhotos().stream().map(Photo::getId).toList());
+        assertEquals(List.of(shared.getId(), other.getId()),
+                trash.entries().get(0).getPhotos().stream().map(Photo::getId).toList());
+        assertEquals(Set.of(shared.getId(), other.getId()), photos.storedIds());
     }
 
     @Test

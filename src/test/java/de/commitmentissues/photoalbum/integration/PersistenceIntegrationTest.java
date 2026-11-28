@@ -29,6 +29,7 @@ import de.commitmentissues.photoalbum.application.EditPhotoTextsUseCase;
 import de.commitmentissues.photoalbum.application.LoadPhotoUseCase;
 import de.commitmentissues.photoalbum.application.OpenAlbumUseCase;
 import de.commitmentissues.photoalbum.application.PhotoSummary;
+import de.commitmentissues.photoalbum.application.RemovePhotoUseCase;
 import de.commitmentissues.photoalbum.application.RestoreTrashEntryUseCase;
 import de.commitmentissues.photoalbum.application.Result;
 import de.commitmentissues.photoalbum.domain.TrashEntry;
@@ -65,7 +66,7 @@ class PersistenceIntegrationTest {
         Result<PhotoSummary> result = addPhotoUseCase().execute(albumId, renamedCopy);
 
         assertEquals("Dieses Bild befindet sich schon in diesem Album", result.getMessage());
-        assertEquals(List.of(new PhotoSummary(photoId, "Strand am Morgen", "Erster Urlaubstag")),
+        assertEquals(List.of(new PhotoSummary(photoId, "Strand am Morgen", "Erster Urlaubstag", List.of())),
                 openAlbum(albumId).photos());
         assertEquals(1, new FilePhotoStorage(dataDirectory).ids().size());
     }
@@ -91,6 +92,28 @@ class PersistenceIntegrationTest {
         assertArrayEquals(Files.readAllBytes(original),
                 new LoadPhotoUseCase(new FilePhotoStorage(dataDirectory)).execute(photoId).getValue());
         assertEquals(List.of(), new FileTrashRepository(dataDirectory).load().getEntries());
+    }
+
+    @Test
+    @DisplayName("AK-11.1, AK-11.3, NFA-02: Ein Bild in zwei Alben hat eine Kopie; aus einem entfernt, bleibt es nach einem Neustart im anderen")
+    void sharedPhotoSurvivesRemovalFromOneAlbum() throws IOException {
+        CreateAlbumUseCase createAlbum = new CreateAlbumUseCase(new FileAlbumRepository(dataDirectory));
+        UUID urlaub = createAlbum.execute("Urlaub").getValue().id();
+        UUID familie = createAlbum.execute("Familie").getValue().id();
+        Path original = writePng("strand.png");
+        UUID photoId = addPhotoUseCase().execute(urlaub, original).getValue().id();
+        Path renamedCopy = Files.copy(original, pictures.resolve("kopie.jpg"));
+        assertEquals(photoId, addPhotoUseCase().execute(familie, renamedCopy).getValue().id());
+
+        new RemovePhotoUseCase(new FileAlbumRepository(dataDirectory), new FileTrashRepository(dataDirectory), CLOCK)
+                .execute(urlaub, photoId);
+
+        assertEquals(List.of(), openAlbum(urlaub).photos());
+        assertEquals(List.of(photoId), openAlbum(familie).photos().stream().map(PhotoSummary::id).toList());
+        assertEquals(1, new FilePhotoStorage(dataDirectory).ids().size());
+        assertEquals(List.of(), new FileTrashRepository(dataDirectory).load().getEntries());
+        assertArrayEquals(Files.readAllBytes(original),
+                new LoadPhotoUseCase(new FilePhotoStorage(dataDirectory)).execute(photoId).getValue());
     }
 
     private AddPhotoUseCase addPhotoUseCase() {

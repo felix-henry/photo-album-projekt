@@ -1,6 +1,7 @@
 package de.commitmentissues.photoalbum.application;
 
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.UUID;
 
 import de.commitmentissues.photoalbum.domain.Album;
@@ -12,6 +13,8 @@ import de.commitmentissues.photoalbum.domain.Violation;
 /**
  * UC-01 Foto hinzufügen. Prüft zuerst alles und speichert erst danach (ADR-002):
  * erst die App-Kopie, dann das Album. Scheitert das Album, wird die Kopie zurückgenommen (A-11).
+ * Liegt ein bytegleiches Foto schon in einem anderen aktiven Album, verknüpft er dieses Foto, statt die Datei
+ * erneut zu speichern (FA-11, ADR-004).
  */
 public class AddPhotoUseCase {
 
@@ -37,8 +40,12 @@ public class AddPhotoUseCase {
         Album album = loaded.getValue();
 
         Photo photo;
+        boolean linked;
         try {
-            photo = new Photo(imageHasher.hash(file));
+            String contentHash = imageHasher.hash(file);
+            Optional<Photo> existing = photoInOtherAlbum(album, contentHash);
+            linked = existing.isPresent();
+            photo = existing.orElseGet(() -> new Photo(contentHash));
             album.addPhoto(photo);
         } catch (ImageRejectedException e) {
             return Result.failure(messageFor(e.getProblem()));
@@ -46,7 +53,35 @@ public class AddPhotoUseCase {
             return Result.failure(messageFor(e.getViolation()));
         }
 
-        return storeAndSave(album, photo, file);
+        return linked ? saveLinked(album, photo) : storeAndSave(album, photo, file);
+    }
+
+    /**
+     * Sucht ein bytegleiches Foto in einem anderen aktiven Album. Sind die übrigen Alben nicht lesbar, legt der
+     * Import wie bisher ein neues Foto an; dabei geht nichts verloren, die Datei liegt nur doppelt vor.
+     */
+    private Optional<Photo> photoInOtherAlbum(Album target, String contentHash) {
+        try {
+            return albums.findAll().stream()
+                    .filter(other -> !other.getId().equals(target.getId()))
+                    .flatMap(other -> other.getPhotos().stream())
+                    .filter(photo -> photo.getContentHash().equals(contentHash))
+                    .findFirst();
+        } catch (StorageException e) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * Ein verknüpftes Foto hat schon seine App-Kopie. Scheitert das Album, gibt es nichts zurückzunehmen.
+     */
+    private Result<PhotoSummary> saveLinked(Album album, Photo photo) {
+        try {
+            albums.save(album);
+        } catch (StorageException e) {
+            return Result.failure(SAVE_FAILED);
+        }
+        return Result.success(PhotoSummary.of(photo));
     }
 
     private Result<PhotoSummary> storeAndSave(Album album, Photo photo, Path file) {

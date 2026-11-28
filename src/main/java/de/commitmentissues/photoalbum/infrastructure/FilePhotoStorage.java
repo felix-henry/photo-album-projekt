@@ -15,16 +15,19 @@ import de.commitmentissues.photoalbum.application.StorageException;
 import de.commitmentissues.photoalbum.domain.PhotoId;
 
 /**
- * Legt die App-Kopie jedes Bildes als Datei {@code photos/<PhotoId>} ab (A-05, ADR-001).
+ * Legt die App-Kopie jedes Bildes als Datei {@code photos/<PhotoId>} ab (A-05, ADR-001). Beim Löschen entfernt
+ * er auch den Eintrag im Fotoverzeichnis, damit von einem endgültig gelöschten Foto nichts bleibt (SR-01, ADR-004).
  */
 public class FilePhotoStorage implements PhotoStorage {
 
     private static final String TEMPORARY_SUFFIX = ".tmp";
 
     private final Path directory;
+    private final PhotoCatalog catalog;
 
     public FilePhotoStorage(Path dataDirectory) {
         this.directory = dataDirectory.resolve("photos");
+        this.catalog = new PhotoCatalog(dataDirectory);
     }
 
     @Override
@@ -54,6 +57,7 @@ public class FilePhotoStorage implements PhotoStorage {
     @Override
     public void delete(PhotoId id) {
         Path file = fileFor(id);
+        catalog.remove(id);
         try {
             Files.deleteIfExists(file);
         } catch (IOException e) {

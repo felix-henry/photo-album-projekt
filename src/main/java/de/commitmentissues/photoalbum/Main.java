@@ -12,6 +12,7 @@ import de.commitmentissues.photoalbum.application.AlbumRepository;
 import de.commitmentissues.photoalbum.application.CreateAlbumUseCase;
 import de.commitmentissues.photoalbum.application.DeleteAlbumUseCase;
 import de.commitmentissues.photoalbum.application.DeletePermanentlyUseCase;
+import de.commitmentissues.photoalbum.application.EditPhotoTagsUseCase;
 import de.commitmentissues.photoalbum.application.EditPhotoTextsUseCase;
 import de.commitmentissues.photoalbum.application.ImageHasher;
 import de.commitmentissues.photoalbum.application.ListAlbumsUseCase;
@@ -59,6 +60,7 @@ public final class Main {
                 new AddPhotoUseCase(albums, imageHasher, photos),
                 new LoadPhotoUseCase(photos),
                 new EditPhotoTextsUseCase(albums),
+                new EditPhotoTagsUseCase(albums),
                 new RemovePhotoUseCase(albums, trash, clock),
                 new ListTrashUseCase(trash, albums, photos, clock),
                 new RestoreTrashEntryUseCase(albums, trash, photos, clock),

@@ -40,7 +40,7 @@ class RemovePhotoUseCaseTest {
     @DisplayName("AK-09.1: Das Foto wird ein Papierkorbeintrag mit Ursprungsalbum und Löschzeitpunkt, die anderen bleiben")
     @Tag("normalfall")
     void movesPhotoToTrash() {
-        Result<AlbumDetails> result = execute(1);
+        Result<PhotoRemoval> result = execute(1);
 
         assertTrue(result.isSuccess());
         assertEquals(List.of(photos.get(0).getId(), photos.get(2).getId()), storedPhotoIds());
@@ -72,7 +72,7 @@ class RemovePhotoUseCaseTest {
     void rollsBackTrashWhenAlbumSaveFails() {
         albums.failOnSave = true;
 
-        Result<AlbumDetails> result = execute(1);
+        Result<PhotoRemoval> result = execute(1);
 
         assertEquals("Das Foto konnte nicht in den Papierkorb verschoben werden.", result.getMessage());
         assertEquals(ids(photos), storedPhotoIds());
@@ -84,7 +84,7 @@ class RemovePhotoUseCaseTest {
     void keepsEverythingWhenTrashSaveFails() {
         trash.failOnSave = true;
 
-        Result<AlbumDetails> result = execute(1);
+        Result<PhotoRemoval> result = execute(1);
 
         assertEquals("Das Foto konnte nicht in den Papierkorb verschoben werden.", result.getMessage());
         assertEquals(ids(photos), storedPhotoIds());
@@ -97,7 +97,7 @@ class RemovePhotoUseCaseTest {
         albums.failOnSave = true;
         trash.failAfterSaves(1);
 
-        Result<AlbumDetails> result = execute(1);
+        Result<PhotoRemoval> result = execute(1);
 
         assertEquals(AddPhotoUseCase.CLEANUP_ON_NEXT_START, result.getMessage());
         assertEquals(ids(photos), storedPhotoIds());
@@ -107,7 +107,7 @@ class RemovePhotoUseCaseTest {
     @Test
     @DisplayName("Ein unbekanntes Foto wird mit Meldung abgelehnt, der Papierkorb bleibt leer")
     void reportsUnknownPhoto() {
-        Result<AlbumDetails> result = useCase.execute(urlaub.getId().value(), UUID.randomUUID());
+        Result<PhotoRemoval> result = useCase.execute(urlaub.getId().value(), UUID.randomUUID());
 
         assertEquals("Das Foto wurde nicht gefunden.", result.getMessage());
         assertEquals(List.of(), trash.entries());
@@ -116,7 +116,7 @@ class RemovePhotoUseCaseTest {
     @Test
     @DisplayName("Ein unbekanntes Album wird mit Meldung abgelehnt")
     void reportsUnknownAlbum() {
-        Result<AlbumDetails> result = useCase.execute(UUID.randomUUID(), photos.get(1).getId().value());
+        Result<PhotoRemoval> result = useCase.execute(UUID.randomUUID(), photos.get(1).getId().value());
 
         assertEquals("Das Album wurde nicht gefunden.", result.getMessage());
     }
@@ -126,13 +126,13 @@ class RemovePhotoUseCaseTest {
     void reportsUnreadableTrash() {
         trash.failOnLoad = true;
 
-        Result<AlbumDetails> result = execute(1);
+        Result<PhotoRemoval> result = execute(1);
 
         assertEquals("Der Papierkorb konnte nicht geladen werden.", result.getMessage());
         assertEquals(ids(photos), storedPhotoIds());
     }
 
-    private Result<AlbumDetails> execute(int photoIndex) {
+    private Result<PhotoRemoval> execute(int photoIndex) {
         return useCase.execute(urlaub.getId().value(), photos.get(photoIndex).getId().value());
     }
 
