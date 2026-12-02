@@ -17,6 +17,9 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import de.commitmentissues.photoalbum.application.EditPhotoTextsUseCase;
+import de.commitmentissues.photoalbum.application.PhotoSummary;
+import de.commitmentissues.photoalbum.application.Result;
 import de.commitmentissues.photoalbum.application.StorageException;
 import de.commitmentissues.photoalbum.domain.Album;
 import de.commitmentissues.photoalbum.domain.AlbumId;
@@ -160,6 +163,37 @@ class PhotoCatalogTest {
 
         assertThrows(StorageException.class, () -> new FileAlbumRepository(dataDirectory).findAll());
         assertThrows(StorageException.class, () -> new FileTrashRepository(dataDirectory).load());
+    }
+
+    @Test
+    @DisplayName("NFA-01: Scheitert photos.json beim Ändern des Titels, ist nach einem Neustart der alte Titel gespeichert")
+    @Tag("fehlerfall")
+    void failedTextChangeLeavesTitleUnchanged() throws IOException {
+        Album album = albumWith("Urlaub", Photo.restore(PhotoId.newId(), "hash-strand", "alt", "", List.of()));
+        new FileAlbumRepository(dataDirectory).save(album);
+        Files.createDirectory(dataDirectory.resolve("photos.json.tmp"));
+
+        Result<PhotoSummary> result = new EditPhotoTextsUseCase(new FileAlbumRepository(dataDirectory))
+                .execute(album.getId().value(), album.getPhotos().get(0).getId().value(), "neu", "");
+
+        assertFalse(result.isSuccess());
+        Album reloaded = new FileAlbumRepository(dataDirectory).findById(album.getId()).orElseThrow();
+        assertEquals("alt", reloaded.getPhotos().get(0).getTitle());
+    }
+
+    @Test
+    @DisplayName("NFA-01: Ändern von Texten schreibt die unveränderte Albumdatei nicht neu und meldet daher keinen falschen Fehler")
+    void textChangeDoesNotRewriteAlbumFile() throws IOException {
+        Album album = albumWith("Urlaub", Photo.restore(PhotoId.newId(), "hash-strand", "alt", "", List.of()));
+        new FileAlbumRepository(dataDirectory).save(album);
+        Files.createDirectory(dataDirectory.resolve("albums/" + album.getId().value() + ".json.tmp"));
+
+        Result<PhotoSummary> result = new EditPhotoTextsUseCase(new FileAlbumRepository(dataDirectory))
+                .execute(album.getId().value(), album.getPhotos().get(0).getId().value(), "neu", "");
+
+        assertTrue(result.isSuccess());
+        Album reloaded = new FileAlbumRepository(dataDirectory).findById(album.getId()).orElseThrow();
+        assertEquals("neu", reloaded.getPhotos().get(0).getTitle());
     }
 
     private static Album albumWith(String name, Photo photo) {

@@ -71,8 +71,14 @@ public class FileAlbumRepository implements AlbumRepository {
         Path target = fileFor(album.getId());
         // Zuerst die Fotos: Scheitert danach die Albumdatei, verweist nichts auf einen fehlenden Eintrag (ADR-004).
         catalog.put(album.getPhotos(), true);
+        String content = gson.toJson(AlbumFile.of(album));
+        if (hasContent(target, content)) {
+            // Nur Texte oder Tags geändert: Sie stehen schon in photos.json. Ohne zweiten Schreibschritt kann kein
+            // Fehler danach eine schon gespeicherte Änderung als gescheitert melden (NFA-01, ADR-002).
+            return;
+        }
         try {
-            AtomicFile.write(target, gson.toJson(AlbumFile.of(album)));
+            AtomicFile.write(target, content);
         } catch (IOException e) {
             throw new StorageException("Das Album ist nicht speicherbar: " + target, e);
         }
@@ -85,6 +91,14 @@ public class FileAlbumRepository implements AlbumRepository {
             Files.deleteIfExists(file);
         } catch (IOException e) {
             throw new StorageException("Die Albumdatei ist nicht löschbar: " + file, e);
+        }
+    }
+
+    private static boolean hasContent(Path file, String content) {
+        try {
+            return Files.exists(file) && Files.readString(file, StandardCharsets.UTF_8).equals(content);
+        } catch (IOException e) {
+            return false;
         }
     }
 
