@@ -186,6 +186,90 @@ class SharedPhotoUseCaseTest {
         assertFalse(storage.storedIds().contains(berg));
     }
 
+    @Test
+    @DisplayName("ADR-002: Sind die anderen Alben nicht lesbar, legt der Import ein neues Foto mit eigener Kopie an")
+    @Tag("fehlerfall")
+    void createsOwnCopyWhenOtherAlbumsAreUnreadable() {
+        Album urlaub = savedAlbumWithStoredPhotos("Urlaub", "hash-strand");
+        Album familie = savedAlbumWithStoredPhotos("Familie");
+        hasher.returns(copyOfStrand, "hash-strand");
+        albums.failOnFindAll = true;
+
+        Result<PhotoSummary> result = addPhoto.execute(familie.getId().value(), copyOfStrand);
+
+        assertTrue(result.isSuccess());
+        albums.failOnFindAll = false;
+        PhotoId strand = urlaub.getPhotos().get(0).getId();
+        PhotoId added = new PhotoId(result.getValue().id());
+        assertFalse(added.equals(strand));
+        assertEquals(Set.of(strand, added), storage.storedIds());
+    }
+
+    @Test
+    @DisplayName("A-11: Sind die anderen Alben nicht lesbar, kommt ein geteiltes Foto in den Papierkorb; der Start nimmt es wieder heraus")
+    @Tag("fehlerfall")
+    void fallsBackToTrashAndStartupCleanupRemovesEntry() {
+        Album urlaub = savedAlbumWithStoredPhotos("Urlaub", "hash-strand");
+        Photo strand = urlaub.getPhotos().get(0);
+        Album familie = savedAlbumWith("Familie", strand);
+        albums.failOnFindAll = true;
+
+        Result<PhotoRemoval> result = removePhoto.execute(urlaub.getId().value(), strand.getId().value());
+
+        assertTrue(result.getValue().movedToTrash());
+        assertEquals(1, trash.entries().size());
+        albums.failOnFindAll = false;
+        new StartupCleanupUseCase(albums, trash, storage).execute(NOW);
+        assertEquals(List.of(), trash.entries());
+        assertEquals(List.of(strand.getId()), photoIdsOf(familie));
+        assertEquals(Set.of(strand.getId()), storage.storedIds());
+    }
+
+    @Test
+    @DisplayName("R-2, AK-SR01.1: Endgültiges Löschen einer von zwei Kacheln lässt die Kopie des geteilten Fotos für die andere stehen")
+    @Tag("fehlerfall")
+    void deletingOneOfTwoTilesKeepsSharedCopy() {
+        PhotoId strand = twoTilesSharingOnePhoto(NOW, NOW);
+
+        Result<Void> result = new DeletePermanentlyUseCase(trash, albums, storage)
+                .execute(trash.entries().get(0).getId().value());
+
+        assertTrue(result.isSuccess());
+        assertEquals(1, trash.entries().size());
+        assertEquals(List.of(strand), trash.entries().get(0).getPhotos().stream().map(Photo::getId).toList());
+        assertEquals(Set.of(strand), storage.storedIds());
+    }
+
+    @Test
+    @DisplayName("R-2, A-10: Läuft eine von zwei Kacheln ab, bleibt die Kopie des geteilten Fotos für die andere")
+    @Tag("grenzfall")
+    void expiringOneOfTwoTilesKeepsSharedCopy() {
+        Instant older = NOW.minus(java.time.Duration.ofHours(30 * 24));
+        PhotoId strand = twoTilesSharingOnePhoto(older, NOW);
+
+        new StartupCleanupUseCase(albums, trash, storage).execute(NOW);
+
+        assertEquals(1, trash.entries().size());
+        assertEquals(NOW, trash.entries().get(0).getDeletedAt());
+        assertEquals(Set.of(strand), storage.storedIds());
+    }
+
+    /**
+     * Legt dasselbe Foto in zwei Alben und verschiebt beide Alben in den Papierkorb, zu den angegebenen Zeitpunkten.
+     */
+    private PhotoId twoTilesSharingOnePhoto(Instant firstDeletedAt, Instant secondDeletedAt) {
+        Album urlaub = savedAlbumWithStoredPhotos("Urlaub", "hash-strand");
+        Photo strand = urlaub.getPhotos().get(0);
+        Album familie = savedAlbumWith("Familie", strand);
+        Trash content = new Trash(List.of());
+        content.moveAlbum(urlaub, firstDeletedAt);
+        content.moveAlbum(familie, secondDeletedAt);
+        trash.save(content);
+        albums.delete(urlaub.getId());
+        albums.delete(familie.getId());
+        return strand.getId();
+    }
+
     private Album savedAlbumWithStoredPhotos(String name, String... hashes) {
         Album album = new Album(name);
         for (String hash : hashes) {
