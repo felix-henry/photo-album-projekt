@@ -59,13 +59,14 @@ class PhotoTagTest {
     }
 
     @ParameterizedTest(name = "„{0}“ → {1}")
-    @DisplayName("AK-12.4: Nach dem Entfernen äußerer Leerzeichen sind 1 bis 20 Zeichen erlaubt")
+    @DisplayName("AK-12.4: Nach dem Entfernen äußerer Leerzeichen sind 1 bis 20 Zeichen erlaubt; ein unsichtbares Zeichen gilt derzeit als Tag (offen, #45)")
     @Tag("grenzfall")
     @CsvSource(delimiter = '|', textBlock = """
             '   '                    | TAG_EMPTY
             ' a '                    | OK
             abcdefghijklmnopqrst     | OK
             abcdefghijklmnopqrstu    | TAG_TOO_LONG
+            '\u200B'                 | OK
             """)
     void checksTagLength(String tag, String expected) {
         if (expected.equals("OK")) {

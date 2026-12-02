@@ -114,6 +114,19 @@ class RemovePhotoUseCaseTest {
     }
 
     @Test
+    @DisplayName("Ist das Album nicht lesbar, wird es gemeldet und nichts verschoben")
+    void reportsAlbumLoadFailure() {
+        albums.failOnLoad = true;
+
+        Result<PhotoRemoval> result = execute(1);
+
+        assertEquals("Das Album konnte nicht geladen werden.", result.getMessage());
+        albums.failOnLoad = false;
+        assertEquals(ids(photos), storedPhotoIds());
+        assertEquals(List.of(), trash.entries());
+    }
+
+    @Test
     @DisplayName("Ein unbekanntes Album wird mit Meldung abgelehnt")
     void reportsUnknownAlbum() {
         Result<PhotoRemoval> result = useCase.execute(UUID.randomUUID(), photos.get(1).getId().value());

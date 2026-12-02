@@ -100,6 +100,19 @@ class DeleteAlbumUseCaseTest {
     }
 
     @Test
+    @DisplayName("Ist das Album nicht lesbar, wird es gemeldet und nichts gelöscht")
+    void reportsAlbumLoadFailure() {
+        albums.failOnLoad = true;
+
+        Result<AlbumSummary> result = useCase.execute(urlaub.getId().value());
+
+        assertEquals("Das Album konnte nicht geladen werden.", result.getMessage());
+        albums.failOnLoad = false;
+        assertEquals(List.of("Urlaub"), albums.names());
+        assertEquals(1, trash.entries().size());
+    }
+
+    @Test
     @DisplayName("Ist der Papierkorb nicht lesbar, wird nichts gelöscht")
     void reportsUnreadableTrash() {
         trash.failOnLoad = true;
