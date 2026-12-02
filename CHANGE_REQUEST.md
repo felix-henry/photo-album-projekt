@@ -224,3 +224,12 @@ Die Schätzung ging von einer Person aus, die den Code selbst schreibt. Umgesetz
 - **Oberfläche:** „Foto entfernen“ muss melden, ob das Foto im Papierkorb liegt oder nur dieses Album verlassen hat. Dafür liefert `RemovePhotoUseCase` jetzt `PhotoRemoval`.
 - **Doppelter Schreibfehler bei Kacheln (R-2):** Die Bereinigung beim Start lässt Kacheln unverändert. Scheitert beim Wiederherstellen einer Kachel auch das Zurücknehmen, liegt sie danach im Album und weiter im Papierkorb. Kopien gehen dabei nicht verloren (ADR-002).
 - **Migration (R-1):** Dateien von `v1.0.0` bleiben lesbar und werden beim nächsten Speichern umgestellt. Bytegleiche Fotos aus verschiedenen Alben von `v1.0.0` bleiben getrennte Fotos.
+
+### 10.3 Im Review gefunden (02.12.2026)
+
+Zwei Fehler haben weder die Umsetzung noch die 272 Tests erkannt, erst das Review:
+
+- **Gegenmaßnahme zu R-2 nicht umgesetzt.** Abschnitt 6 sah vor, Kopien nur zu löschen, wenn weder ein Album noch ein Papierkorbeintrag sie nennt. Umgesetzt war nur die Prüfung auf Alben. Lagen zwei Kacheln mit demselben Foto im Papierkorb, löschte das endgültige Löschen oder der Fristablauf der einen die Kopie der anderen. Folge: ein gesperrter Papierkorb oder ein wiederhergestelltes Foto ohne Bild. `DueEntryCleanup.deleteCopies` zählt jetzt auch die übrigen Papierkorbeinträge; die Regel steht in ADR-002 und ADR-004.
+- **Falscher Fehler beim Ändern von Texten und Tags (NFA-01).** `FileAlbumRepository.save` schrieb nach `photos.json` immer auch die Albumdatei. Scheiterte sie, meldete die App einen Fehler, obwohl die Änderung schon gespeichert war. Die Albumdatei wird jetzt nur noch geschrieben, wenn sich ihr Inhalt ändert.
+
+Beide Fälle sichern neue Tests mit zwei Kacheln und mit einem blockierten Speicherort ab; ohne die Korrekturen schlagen sie an (TESTING.md, Abschnitt 4.4).

@@ -29,7 +29,7 @@ Jeder Schritt war eine einzelne Umstrukturierung, danach lief `.\mvnw.cmd verify
 
 | Schritt | Umstrukturierung | Commit | Tests |
 | --- | --- | --- | --- |
-| 0 | Verhalten fixieren: vorhandene Tests grün, keine Charakterisierungstests nötig (Abschnitt 5) | – | 234 grün |
+| 0 | Verhalten fixieren: vorhandene Tests grün (Abschnitt 5). Für „Album nicht lesbar“ fehlten Tests in zwei der fünf Use Cases; das fiel erst im Review auf. | – | 234 grün |
 | 1 | *Extract Method* in die neue Klasse `AlbumLookup.load(AlbumRepository, UUID)` mit `Result<Album>`. Die fünf Use Cases rufen sie auf und geben bei einem Fehler deren Meldung weiter. Ungenutzte Importe von `AlbumId` entfernt. | `2b0a107` | 234 grün |
 | 2 | *Extract Method* `Album.findPhoto(PhotoId)` mit `Optional<Photo>`. `Album.removePhoto`, `EditPhotoTextsUseCase` und `RemovePhotoUseCase` nutzen sie. | `8afd7d1` | 234 grün |
 
@@ -56,11 +56,11 @@ In den fünf Use Cases sind 29 Zeilen weggefallen, die neue Klasse `AlbumLookup`
 
 ## 5. Absicherung durch Tests
 
-Die Fehlerwege beider Schritte sind schon vor dem Refactoring durch Tests abgedeckt, die Meldung und Zustand prüfen:
+Die Fehlerwege beider Schritte waren vor dem Refactoring durch Tests abgedeckt, die Meldung und Zustand prüfen, mit einer Ausnahme: „Album nicht lesbar“ prüfte vorher kein Test in `DeleteAlbumUseCase` und `RemovePhotoUseCase`, obwohl Schritt 1 genau diesen Weg dort umbaute. Die zwei Tests sind im Review nachträglich ergänzt (`DeleteAlbumUseCaseTest.reportsAlbumLoadFailure`, `RemovePhotoUseCaseTest.reportsAlbumLoadFailure`) und grün; das Risiko war gering, weil alle fünf Use Cases seitdem dieselbe Methode nutzen.
 
 | Verhalten | Tests |
 | --- | --- |
-| Album nicht lesbar | `AddPhotoUseCaseTest.reportsAlbumLoadFailure`, `OpenAlbumUseCaseTest.reportsLoadFailure`, `EditPhotoTextsUseCaseTest.reportsLoadFailure` |
+| Album nicht lesbar | `AddPhotoUseCaseTest.reportsAlbumLoadFailure`, `OpenAlbumUseCaseTest.reportsLoadFailure`, `EditPhotoTextsUseCaseTest.reportsLoadFailure`; nachträglich `DeleteAlbumUseCaseTest.reportsAlbumLoadFailure` und `RemovePhotoUseCaseTest.reportsAlbumLoadFailure` |
 | Album unbekannt | `reportsUnknownAlbum` in `AddPhotoUseCaseTest`, `DeleteAlbumUseCaseTest`, `EditPhotoTextsUseCaseTest`, `OpenAlbumUseCaseTest`, `RemovePhotoUseCaseTest` |
 | Foto unbekannt | `EditPhotoTextsUseCaseTest.reportsUnknownPhoto`, `RemovePhotoUseCaseTest.reportsUnknownPhoto`, `AlbumPhotoTest.rejectsRemovingUnknownPhoto` |
 | Normalfall | alle übrigen Tests der fünf Use Cases und von `AlbumPhotoTest` |

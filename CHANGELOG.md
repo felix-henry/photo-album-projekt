@@ -11,7 +11,7 @@ Change Request CR-1 „Fotos in mehreren Alben und Tags“ mit Impact Analysis, 
 - Ein Foto kann in mehreren Alben liegen. Wer dieselbe Bilddatei einem weiteren Album hinzufügt, verknüpft das vorhandene Foto; App-Kopie, Titel, Beschreibung und Tags gibt es nur einmal (FA-11, CR-1.1).
 - Bis zu fünf Tags je Foto, gespeichert in Kleinbuchstaben, und ein Tag-Filter mit Trefferzahl in der Albumansicht (FA-12, FA-13, CR-1.3, CR-1.4).
 - [CHANGE_REQUEST.md](CHANGE_REQUEST.md) mit Impact Analysis und Rückblick, [docs/REFACTORING.md](docs/REFACTORING.md) und [ADR-004](docs/adr/ADR-004-fotoverzeichnis.md).
-- Tests für Tags, Mehrfachzuordnung, Fotoverzeichnis, Migration und die bisher nicht abgedeckten Domänenzweige; zusammen 269 automatisierte Tests.
+- Tests für Tags, Mehrfachzuordnung, Fotoverzeichnis, Migration und die bisher nicht abgedeckten Domänenzweige; zusammen 283 automatisierte Tests.
 
 ### Geändert
 

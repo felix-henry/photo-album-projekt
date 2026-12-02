@@ -179,7 +179,7 @@ Bei jeder Ablehnung bleiben Album und App-Kopien unverändert (NFA-01). Über 20
 
 ### 4.1 Unit-Tests für Domäne und Use Cases
 
-Domäne und Use Cases haben 196 Unit-Tests (68 in `domain`, 128 in `application`; Stand `v1.1.0`, in Block 5 waren es 164). Sie laufen gegen Fakes, ohne Oberfläche, ohne echte Dateien und mit fester Uhr statt Wartezeit (NFA-05). Jeder Fehlerfalltest prüft neben der Meldung auch, dass Album, Papierkorb und App-Kopien unverändert bleiben (NFA-01, AK-N01.1).
+Domäne und Use Cases haben 203 Unit-Tests (69 in `domain`, 134 in `application`; Stand `v1.1.0` nach dem Review, in Block 5 waren es 164). Sie laufen gegen Fakes, ohne Oberfläche, ohne echte Dateien und mit fester Uhr statt Wartezeit (NFA-05). Jeder Fehlerfalltest prüft neben der Meldung auch, dass Album, Papierkorb und App-Kopien unverändert bleiben (NFA-01, AK-N01.1).
 
 Die folgenden Tests decken die fünf Regelgruppen aus NFA-05 ab und sind mit `@Tag` als Normal-, Fehler- oder Grenzfall gekennzeichnet. Dazu kommen die acht Lab-Tests aus Abschnitt 3.
 
@@ -223,6 +223,7 @@ Das Refactoring (`AlbumLookup`, `Album.findPhoto`, [docs/REFACTORING.md](docs/RE
 | Rot geworden, wie in der Impact Analysis vorhergesagt | `StartupCleanupUseCaseTest.removesOnlyDuplicateFromTile`: Die Regel aus A-11 hätte ein geteiltes Foto aus einer Kachel genommen. Der Test heißt jetzt `keepsSharedPhotoInTile` und prüft das neue Verhalten: Kachel und Kopie bleiben vollständig (CR-1.2, ADR-002). |
 | Nur angepasst, fachlich unverändert | `RemovePhotoUseCaseTest` (Ergebnistyp `PhotoRemoval`), `PersistenceIntegrationTest.duplicateIsDetectedAfterRestart` (`PhotoSummary` mit Tags), die Fakes `InMemoryAlbumRepository` und `InMemoryTrashRepository` (kopieren die Tags mit) |
 | Unverändert grün | alle übrigen Tests, darunter Duplikat je Album (AK-06.x), Höchstzahl (AK-07.x), Papierkorbfristen (AK-SR01.3, AK-SR01.6), Wiederherstellen (AK-04.x, AK-09.x), Teilerfolg (AK-SR01.4) und die Dateiadapter mit dem neuen Format |
+| Im Review ergänzt (02.12.2026) | 11 Tests: zwei Kacheln mit demselben Foto, einmal endgültig gelöscht und einmal abgelaufen, mit Fakes (`SharedPhotoUseCaseTest`) und mit echten Dateiadaptern nach einem Neustart (`PersistenceIntegrationTest.otherTileStaysRestorableAfterDeletingTile`, `…AfterTileExpires`); Speicherfehler beim Ändern von Texten (`PhotoCatalogTest.failedTextChangeLeavesTitleUnchanged`, `textChangeDoesNotRewriteAlbumFile`); die Rückfallwege bei nicht lesbaren anderen Alben (`SharedPhotoUseCaseTest.createsOwnCopyWhenOtherAlbumsAreUnreadable`, `fallsBackToTrashAndStartupCleanupRemovesEntry`); „Album nicht lesbar“ in `DeleteAlbumUseCaseTest` und `RemovePhotoUseCaseTest`; ein unsichtbarer Tag in `PhotoTagTest.checksTagLength` (offen, #45). Die fünf Tests zu den beiden Fehlern schlagen ohne die Korrekturen an. |
 | Neu | 38 Tests für CR-1: `PhotoTagTest`, `EditPhotoTagsUseCaseTest`, `SharedPhotoUseCaseTest`, `PhotoCatalogTest` (Fotoverzeichnis und Migration von `v1.0.0`) und `PersistenceIntegrationTest.sharedPhotoSurvivesRemovalFromOneAlbum`. Vorher kamen in Block 6 die drei Domänentests aus Abschnitt 8.1 hinzu. |
 
 Die Migration von `v1.0.0` prüfen `PhotoCatalogTest.migratesAlbumFileOfVersionOne` und `PhotoCatalogTest.readsTrashFileOfVersionOne` mit Dateien im alten Format (Risiko R-1).
@@ -231,7 +232,7 @@ Die Migration von `v1.0.0` prüfen `PhotoCatalogTest.migratesAlbumFileOfVersionO
 
 ### 5.1 Manuelle Systemtests
 
-Beide Systemtests prüfen die gebaute JAR (`photo-album-0.1.0.jar`, Stand `block-5`) über die Oberfläche. Durchgeführt am 18.11.2026 auf Windows 11 mit Java 21 (Temurin 21.0.13+9), Start mit leerem Datenordner (`java -Duser.home=<Testordner> -jar target/photo-album-0.1.0.jar`). Testbilder: `strand.jpg` (JPEG) und `berg.png` (PNG) mit je 800 × 600 Pixeln, dazu die Textdatei `notiz.jpg`.
+S1 und S2 prüfen die gebaute JAR (`photo-album-0.1.0.jar`, Stand `block-5`); S3 prüft die Änderungen aus CR-1 mit der JAR `1.1.0` über die Oberfläche. Durchgeführt am 18.11.2026 auf Windows 11 mit Java 21 (Temurin 21.0.13+9), Start mit leerem Datenordner (`java -Duser.home=<Testordner> -jar target/photo-album-0.1.0.jar`). Testbilder: `strand.jpg` (JPEG) und `berg.png` (PNG) mit je 800 × 600 Pixeln, dazu die Textdatei `notiz.jpg`.
 
 **S1: Album anlegen → Foto hinzufügen → Neustart → Löschen und Wiederherstellen**
 
@@ -255,6 +256,20 @@ Beide Systemtests prüfen die gebaute JAR (`photo-album-0.1.0.jar`, Stand `block
 | --- | --- | --- | --- |
 | 1 | Im Album „Sommer“ `notiz.jpg` (Text mit Bildendung) hinzufügen | „Die Datei enthält kein gültiges JPEG- oder PNG-Bild.“, weiterhin 2 Fotos (AK-05.2) | bestanden |
 | 2 | `strand.jpg` erneut hinzufügen | „Dieses Bild befindet sich schon in diesem Album“, weiterhin 2 Fotos (AK-06.1) | bestanden |
+
+**S3: Ein Foto in mehreren Alben, Tags und Filter (CR-1, `v1.1.0`)**
+
+Durchgeführt von Pit am 02.12.2026 mit der JAR `photo-album-1.1.0.jar` (Stand `544c6f0`) auf Windows 11 mit Java 21 (Temurin 21.0.13), Start mit leerem Datenordner. Die Korrekturen aus dem Review betreffen nur das Löschen im Papierkorb und das Speichern; die Schritte unten ändern sich dadurch nicht.
+
+| Schritt | Aktion | Erwartet | Ergebnis |
+| --- | --- | --- | --- |
+| 1 | Alben „Urlaub“ und „Familie“ anlegen, `strand.jpg` zu „Urlaub“ und dieselbe Datei unter anderem Namen zu „Familie“ hinzufügen | Das Foto liegt in beiden Alben mit derselben Foto-ID, im Datenordner gibt es eine App-Kopie (AK-11.1) | bestanden |
+| 2 | In „Urlaub“ „Tags bearbeiten“: „Meer, Sommer“ | Anzeige „Tags: meer, sommer“, auch in „Familie“ (AK-12.1, AK-11.2) | bestanden |
+| 3 | „Tags bearbeiten“: „meer, MEER“ | Meldung zum doppelten Tag, Tags unverändert (AK-12.3) | bestanden |
+| 4 | Tag-Filter „MEER“, danach „berg“ | „1 Treffer“ bzw. „0 Treffer“ und „Kein Foto hat diesen Tag.“ (AK-13.1, AK-13.2) | bestanden |
+| 5 | In „Urlaub“ „Foto entfernen“ | Meldung „… bleibt in seinen anderen Alben.“, Papierkorb leer, Foto weiter in „Familie“ (AK-11.3) | bestanden |
+| 6 | App neu starten, „Familie“ öffnen | Foto mit „Tags: meer, sommer“ (AK-N02.1) | bestanden |
+| 7 | In „Familie“ „Foto entfernen“, „Papierkorb“ | Meldung „Das Foto liegt jetzt im Papierkorb.“, Einzelfoto-Eintrag sichtbar (AK-11.4) | bestanden |
 
 Beobachtung: Einmal kam ein Foto nicht im Album an, nachdem in der Dateiauswahl sofort nach dem Öffnen ein ganzer Pfad eingetippt und mit Enter bestätigt wurde. Beim erneuten Öffnen stand die Datei vorausgewählt im richtigen Ordner, und „Öffnen“ fügte sie hinzu. Bei langsamer Eingabe ließ sich der Fall nicht wiederholen ([#44](https://github.com/felix-henry/photo-album-projekt/issues/44)).
 
@@ -357,16 +372,16 @@ NFA-03 ist auf allen fünf Laptops erfüllt. Der langsamste Wert liegt bei 327 m
 
 ## 8. Coverage mit JaCoCo
 
-JaCoCo läuft bei jedem `./mvnw verify` mit. Der Report liegt danach unter `target/site/jacoco/index.html`; die CI lädt ihn als Artefakt `jacoco-report` hoch. Stand `block-6` nach CR-1 mit 272 Tests (ohne die Performance-Messung). In Klammern der Wert aus Block 5 mit 231 Tests, wo er sich geändert hat:
+JaCoCo läuft bei jedem `./mvnw verify` mit. Der Report liegt danach unter `target/site/jacoco/index.html`; die CI lädt ihn als Artefakt `jacoco-report` hoch. Stand `block-6` nach CR-1 und Review mit 283 Tests (ohne die Performance-Messung). In Klammern der Wert aus Block 5 mit 231 Tests, wo er sich geändert hat:
 
 | Schicht | Anweisungen | Zweige | Zeilen |
 | --- | ---: | ---: | ---: |
 | `domain` | 98 % (96 %) | 100 % (92 %) | 100 % (98 %) |
-| `application` | 96 % | 91 % | 96 % |
-| `infrastructure` | 91 % | 80 % (76 %) | 91 % (90 %) |
+| `application` | 97 % (96 %) | 91 % | 97 % (96 %) |
+| `infrastructure` | 92 % (91 %) | 81 % (76 %) | 91 % (90 %) |
 | `ui` | 8 % (9 %) | 10 % (11 %) | 8 % (9 %) |
 | `Main` | 0 % | – | 0 % |
-| gesamt | 59 % (57 %) | 62 % (59 %) | 63 % (62 %) |
+| gesamt | 59 % (57 %) | 62 % (59 %) | 64 % (62 %) |
 
 **Interpretation je Schicht.** Domäne und Use Cases tragen alle Geschäftsregeln und sind fast vollständig abgedeckt, wie NFA-05 es verlangt. Die in Block 5 fehlenden Zweige der Domäne waren Abwehrprüfungen; seit Block 6 sind sie getestet (Abschnitt 8.1). In der Infrastruktur fehlen Zweige beim Lesen beschädigter Dateien: Die Prüfung auf fehlende Felder in `TrashEntryFile` ist nur für einen Teil der Felder getestet. Die Oberfläche ist kaum abgedeckt, weil ihre Fenster einen Bildschirm brauchen, den die CI nicht hat; mit Tags und Filter in `AlbumWindow` ist ihr Anteil weiter leicht gesunken. Die Logik dafür liegt deshalb in `EditPhotoTagsUseCase` und `OpenAlbumUseCase` und ist dort getestet. Abgedeckt sind dort nur `ImageBuffer`, `ImageDecoder` und Startordner und Filter in `PhotoFileChooser`; die Fenster prüfen die Systemtests in Abschnitt 5.1. Die Coverage zeigt nur, welcher Code bei den Tests lief, nicht, ob die Assertions das richtige Verhalten prüfen. Deshalb sind die Tests den AK zugeordnet (Abschnitt 2), und die Fehlerfalltests prüfen den Zustand.
 
@@ -378,7 +393,7 @@ JaCoCo läuft bei jedem `./mvnw verify` mit. Der Report liegt danach unter `targ
 | `ui.TrashWindow` | 0 % (0 von 28) | Swing-Fenster, nur im Systemtest geprüft |
 | `ui.AlbumOverviewWindow` | 0 % (0 von 26) | Swing-Fenster, nur im Systemtest geprüft |
 
-Außerhalb der Oberfläche sind es `infrastructure.TrashEntryFile` (60 %, 6 von 10), `infrastructure.FileTrashRepository` (70 %, 7 von 10) und `application.CreateAlbumUseCase` (75 %, 3 von 4). Diese Klassen sind Kandidaten für Regressionstests in Block 6.
+Außerhalb der Oberfläche sind es `infrastructure.TrashEntryFile` (67 %, 8 von 12; in Block 5 60 %, 6 von 10), `infrastructure.FileTrashRepository` (70 %, 7 von 10) und `application.CreateAlbumUseCase` (75 %, 3 von 4). Diese Klassen sind Kandidaten für Regressionstests in Block 6.
 
 ### 8.1 Teilweise abgedeckte Domänenzeilen (Block 6)
 
