@@ -2,6 +2,24 @@
 
 Alle wichtigen Änderungen am Photo Album stehen in dieser Datei. Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.1.0] – 2026-12-03
+
+Change Request CR-1 „Fotos in mehreren Alben und Tags“ mit Impact Analysis, Refactoring und Regressionstests aus Block 6 ([#28](https://github.com/felix-henry/photo-album-projekt/issues/28), [#46](https://github.com/felix-henry/photo-album-projekt/pull/46)).
+
+### Hinzugefügt
+
+- Ein Foto kann in mehreren Alben liegen. Wer dieselbe Bilddatei einem weiteren Album hinzufügt, verknüpft das vorhandene Foto; App-Kopie, Titel, Beschreibung und Tags gibt es nur einmal (FA-11, CR-1.1).
+- Bis zu fünf Tags je Foto, gespeichert in Kleinbuchstaben, und ein Tag-Filter mit Trefferzahl in der Albumansicht (FA-12, FA-13, CR-1.3, CR-1.4).
+- [CHANGE_REQUEST.md](CHANGE_REQUEST.md) mit Impact Analysis und Rückblick, [docs/REFACTORING.md](docs/REFACTORING.md) und [ADR-004](docs/adr/ADR-004-fotoverzeichnis.md).
+- Tests für Tags, Mehrfachzuordnung, Fotoverzeichnis, Migration und die bisher nicht abgedeckten Domänenzweige; zusammen 283 automatisierte Tests.
+
+### Geändert
+
+- Speicherformat: `photos.json` als Fotoverzeichnis, Albumdateien und `trash.json` speichern nur Foto-IDs (ADR-004). Daten von `1.0.0` bleiben lesbar und werden beim nächsten Speichern umgestellt.
+- Entfernen aus einem von mehreren Alben lässt das Foto in den anderen Alben; in den Papierkorb kommt es erst aus dem letzten Album (FA-09, CR-1.2).
+- Die Bereinigung beim Start lässt geteilte Fotos in Kacheln (A-11, ADR-002).
+- Refactoring ohne Verhaltensänderung: `AlbumLookup` und `Album.findPhoto` bündeln doppelten Code.
+
 ## [1.0.0] – 2026-11-20
 
 Geprüfte Pflichtfunktionalität mit den Test- und Qualitätsnachweisen aus Block 5 ([#27](https://github.com/felix-henry/photo-album-projekt/issues/27), [#41](https://github.com/felix-henry/photo-album-projekt/pull/41)).

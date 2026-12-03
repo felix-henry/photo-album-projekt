@@ -9,7 +9,7 @@
 | [3](#block-3-architektur-und-entwurf) | Architektur und Entwurf | [ARCHITECTURE.md](ARCHITECTURE.md), Klassen- und Sequenzdiagramm, mindestens ein ADR und Projektgerüst | `block-3` | ✅ 12.11.2026 |
 | [4](#block-4-implementierung-und-git) | Implementierung und Git | Pflichtfunktionalität, Build, Reviews und CI; Release `v0.1.0` | `block-4`, `v0.1.0` | ✅ 18.11.2026 |
 | [5](#block-5-tests-und-qualität) | Tests und Qualität | [TESTING.md](TESTING.md), Unit- und Integrationstests, 2 Blackbox-Verfahren, Usability-Protokoll und Evaluation Set; Release `v1.0.0` | `block-5`, `v1.0.0` | ✅ 20.11.2026 |
-| [6](#block-6-whitebox-change-request-und-refactoring) | Change Request und Refactoring | Impact Analysis in [CHANGE_REQUEST.md](CHANGE_REQUEST.md), Coverage-Interpretation, [REFACTORING.md](docs/REFACTORING.md) und Umsetzung des Change Requests; Release `v1.1.0` | `block-6`, `v1.1.0` | ☐ |
+| [6](#block-6-whitebox-change-request-und-refactoring) | Change Request und Refactoring | Impact Analysis in [CHANGE_REQUEST.md](CHANGE_REQUEST.md), Coverage-Interpretation, [REFACTORING.md](docs/REFACTORING.md) und Umsetzung des Change Requests; Release `v1.1.0` | `block-6`, `v1.1.0` | ✅ 03.12.2026 |
 | [7](#block-7-risiken-release-entscheidung-und-präsentation) | Risiken und Präsentation | [RISK_ANALYSIS.md](RISK_ANALYSIS.md), begründete Release-Entscheidung und Abschlusspräsentation | `block-7`, `final` | ☐ |
 
 Release-Versionen werden in `pom.xml`, den JAR-Namen der [README](README.md) und [CHANGELOG.md](CHANGELOG.md) vor dem jeweiligen Merge angepasst. Block- und Release-Tags zeigen auf denselben Merge-Commit. Nach Block 7 zeigt `final` zunächst auf den Block-7-Merge, nach dem Abschlussreview auf den neuesten geprüften Commit auf `main`. Der verbindliche Abgabetag `final` muss laut [Projektbeschreibung](docs/task_description/Projektbeschreibung_Photo_Album.md) spätestens am **23. November** vorliegen.
@@ -409,48 +409,48 @@ Die Listen ab Block 2 sind Arbeitslisten. Ein vorhandener Entwurf erfüllt einen
 > **Dateien:** [TESTING.md](TESTING.md) · JaCoCo-/Build-Konfiguration.
 > **Nachweise:** Generierter JaCoCo-Report unter `target/site/jacoco/index.html`.
 
-- [ ] **Coverage je Schicht erheben und interpretieren:** Mit `./mvnw verify` den JaCoCo-Report erzeugen und `target/site/jacoco/index.html` öffnen. Statement- und Branch-Coverage je Schicht in [TESTING.md](TESTING.md) notieren und ihre Aussagekraft erklären. Eine hohe Coverage allein ist kein Qualitätsnachweis. ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine); [PB §10](docs/task_description/Projektbeschreibung_Photo_Album.md#10-testing-und-qualitätssicherung-block-5-und-6); [Block 6, S. 13](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=13))
+- [x] **Coverage je Schicht erheben und interpretieren:** Mit `./mvnw verify` den JaCoCo-Report erzeugen und `target/site/jacoco/index.html` öffnen. Statement- und Branch-Coverage je Schicht in [TESTING.md](TESTING.md) notieren und ihre Aussagekraft erklären. Eine hohe Coverage allein ist kein Qualitätsnachweis. ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine); [PB §10](docs/task_description/Projektbeschreibung_Photo_Album.md#10-testing-und-qualitätssicherung-block-5-und-6); [Block 6, S. 13](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=13))
 
 > **Dateien:** Domänentestdateien · [TESTING.md](TESTING.md).
 
-- [ ] **Gelbe Domänenzeilen erklären und fehlende Zweige absichern:** Die nur teilweise abgedeckten Zweige der Domäne erklären und mindestens zwei Tests für bislang nicht abgedeckte Zweige ergänzen. Die Ergebnisse in [TESTING.md](TESTING.md) festhalten. ([Block 6, S. 13](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=13))
+- [x] **Gelbe Domänenzeilen erklären und fehlende Zweige absichern:** Die nur teilweise abgedeckten Zweige der Domäne erklären und mindestens zwei Tests für bislang nicht abgedeckte Zweige ergänzen. Die Ergebnisse in [TESTING.md](TESTING.md) festhalten. ([Block 6, S. 13](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=13))
 
 > **Dateien:** Regressionstestdateien · [TESTING.md](TESTING.md).
 
-- [ ] **Change Request und Refactoring durch Regressionstests absichern:** Vorhandenes und fachlich geändertes Verhalten mit passenden Tests absichern. ([PB §10](docs/task_description/Projektbeschreibung_Photo_Album.md#10-testing-und-qualitätssicherung-block-5-und-6); [PB §12](docs/task_description/Projektbeschreibung_Photo_Album.md#12-wartung-und-refactoring-block-6))
+- [x] **Change Request und Refactoring durch Regressionstests absichern:** Vorhandenes und fachlich geändertes Verhalten mit passenden Tests absichern. ([PB §10](docs/task_description/Projektbeschreibung_Photo_Album.md#10-testing-und-qualitätssicherung-block-5-und-6); [PB §12](docs/task_description/Projektbeschreibung_Photo_Album.md#12-wartung-und-refactoring-block-6))
 
 #### 2. Change Request analysieren und umsetzen
 
 > **Dateien:** [CHANGE_REQUEST.md](CHANGE_REQUEST.md)
 
-- [ ] **Den tatsächlichen Change Request mit eindeutigen IDs dokumentieren:** Den CR und seine Priorität in [CHANGE_REQUEST.md](CHANGE_REQUEST.md) festhalten und die einzelnen Änderungsanforderungen nummerieren, beispielsweise `CR-1.1`, `CR-1.2` usw. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6); [Block 6, S. 11](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=11))
-- [ ] **Die Mini-Impact-Analysis mit drei konkreten Antworten beginnen:** In [CHANGE_REQUEST.md](CHANGE_REQUEST.md) festhalten: Welche Anforderung widerspricht dem tatsächlichen CR (ID aus [REQUIREMENTS.md](REQUIREMENTS.md))? Welche Klasse ändert sich am stärksten? Welcher vorhandene Test wird nach der Änderung rot (Testname)? ([Block 6, S. 12](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=12))
-- [ ] **Betroffene und neue Anforderungen sowie Akzeptanzkriterien analysieren:** Vor CR-Code die Impact Analysis in [CHANGE_REQUEST.md](CHANGE_REQUEST.md) erstellen; betroffene Anforderungen und AK mit IDs sowie neue Anforderungen nennen. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6))
-- [ ] **Auswirkungen auf Architektur, Datenmodell und ADRs beschreiben:** Betroffene Teile, ungültig gewordene ADRs und ein neues ADR in der Impact Analysis festhalten. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6))
-- [ ] **Rot werdende und neue Tests benennen:** Regressionen und neu erforderliche Tests vor der Umsetzung in der Impact Analysis beschreiben. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6))
-- [ ] **Risiken, Aufwand je Teil und Umsetzungsreihenfolge festhalten:** Änderungsrisiken, Aufwandsschätzung je Teil und Reihenfolge der Umsetzung in der Impact Analysis dokumentieren. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6))
+- [x] **Den tatsächlichen Change Request mit eindeutigen IDs dokumentieren:** Den CR und seine Priorität in [CHANGE_REQUEST.md](CHANGE_REQUEST.md) festhalten und die einzelnen Änderungsanforderungen nummerieren, beispielsweise `CR-1.1`, `CR-1.2` usw. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6); [Block 6, S. 11](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=11))
+- [x] **Die Mini-Impact-Analysis mit drei konkreten Antworten beginnen:** In [CHANGE_REQUEST.md](CHANGE_REQUEST.md) festhalten: Welche Anforderung widerspricht dem tatsächlichen CR (ID aus [REQUIREMENTS.md](REQUIREMENTS.md))? Welche Klasse ändert sich am stärksten? Welcher vorhandene Test wird nach der Änderung rot (Testname)? ([Block 6, S. 12](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=12))
+- [x] **Betroffene und neue Anforderungen sowie Akzeptanzkriterien analysieren:** Vor CR-Code die Impact Analysis in [CHANGE_REQUEST.md](CHANGE_REQUEST.md) erstellen; betroffene Anforderungen und AK mit IDs sowie neue Anforderungen nennen. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6))
+- [x] **Auswirkungen auf Architektur, Datenmodell und ADRs beschreiben:** Betroffene Teile, ungültig gewordene ADRs und ein neues ADR in der Impact Analysis festhalten. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6))
+- [x] **Rot werdende und neue Tests benennen:** Regressionen und neu erforderliche Tests vor der Umsetzung in der Impact Analysis beschreiben. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6))
+- [x] **Risiken, Aufwand je Teil und Umsetzungsreihenfolge festhalten:** Änderungsrisiken, Aufwandsschätzung je Teil und Reihenfolge der Umsetzung in der Impact Analysis dokumentieren. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6))
 
 > **Dateien:** Betroffene Quellcode- und Testdateien · [REQUIREMENTS.md](REQUIREMENTS.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [docs/adr/](docs/adr/) · [TESTING.md](TESTING.md).
 
-- [ ] **Change Request nach der Impact Analysis bis Block 7 umsetzen:** Zunächst die Analyse fertigstellen, danach den tatsächlichen CR auf dieser Grundlage umsetzen; betroffene Anforderungen, Architektur, Datenmodell und Tests berücksichtigen. Umsetzung und Release `v1.1.0` bis Block 7 abschließen. Eine unvollständige Umsetzung ehrlich dokumentieren. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6); [Block 6, S. 11](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=11))
+- [x] **Change Request nach der Impact Analysis bis Block 7 umsetzen:** Zunächst die Analyse fertigstellen, danach den tatsächlichen CR auf dieser Grundlage umsetzen; betroffene Anforderungen, Architektur, Datenmodell und Tests berücksichtigen. Umsetzung und Release `v1.1.0` bis Block 7 abschließen. Eine unvollständige Umsetzung ehrlich dokumentieren. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6); [Block 6, S. 11](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=11))
 
 > **Dateien:** [CHANGE_REQUEST.md](CHANGE_REQUEST.md)
 
-- [ ] **Rückblick nach der Umsetzung dokumentieren:** Geschätzten und tatsächlichen Aufwand sowie Überraschungen in [CHANGE_REQUEST.md](CHANGE_REQUEST.md) gegenüberstellen. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6))
+- [x] **Rückblick nach der Umsetzung dokumentieren:** Geschätzten und tatsächlichen Aufwand sowie Überraschungen in [CHANGE_REQUEST.md](CHANGE_REQUEST.md) gegenüberstellen. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6))
 
 #### 3. Refactoring
 
 > **Dateien:** Betroffene Quellcode- und Testdateien · [docs/REFACTORING.md](docs/REFACTORING.md).
 
-- [ ] **Refactoring anhand von Klasse, Metrik und Smell begründen:** Eine intern verbesserungsbedürftige Stelle mit Nachweis auswählen; vorzugsweise eine, deren Verbesserung den CR erleichtert. ([PB §12](docs/task_description/Projektbeschreibung_Photo_Album.md#12-wartung-und-refactoring-block-6))
-- [ ] **Verhaltensneutral nach den fünf Refactoring-Schritten vorgehen:** Verhalten durch grüne Tests absichern → kleine Strukturänderung → Tests ausführen → Diff auf Verhaltensneutralität prüfen → eigener Refactoring-Commit. Jeden Änderungsschritt mit grünen Tests absichern; fachliche Änderungen bleiben in getrennten Commits. ([PB §12](docs/task_description/Projektbeschreibung_Photo_Album.md#12-wartung-und-refactoring-block-6); [Block 6, S. 10](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=10))
-- [ ] **Refactoring in [docs/REFACTORING.md](docs/REFACTORING.md) dokumentieren:** Ausgangssituation, Problem, Änderungsschritte, Ergebnis und Testabsicherung festhalten. ([PB §12](docs/task_description/Projektbeschreibung_Photo_Album.md#12-wartung-und-refactoring-block-6))
+- [x] **Refactoring anhand von Klasse, Metrik und Smell begründen:** Eine intern verbesserungsbedürftige Stelle mit Nachweis auswählen; vorzugsweise eine, deren Verbesserung den CR erleichtert. ([PB §12](docs/task_description/Projektbeschreibung_Photo_Album.md#12-wartung-und-refactoring-block-6))
+- [x] **Verhaltensneutral nach den fünf Refactoring-Schritten vorgehen:** Verhalten durch grüne Tests absichern → kleine Strukturänderung → Tests ausführen → Diff auf Verhaltensneutralität prüfen → eigener Refactoring-Commit. Jeden Änderungsschritt mit grünen Tests absichern; fachliche Änderungen bleiben in getrennten Commits. ([PB §12](docs/task_description/Projektbeschreibung_Photo_Album.md#12-wartung-und-refactoring-block-6); [Block 6, S. 10](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=10))
+- [x] **Refactoring in [docs/REFACTORING.md](docs/REFACTORING.md) dokumentieren:** Ausgangssituation, Problem, Änderungsschritte, Ergebnis und Testabsicherung festhalten. ([PB §12](docs/task_description/Projektbeschreibung_Photo_Album.md#12-wartung-und-refactoring-block-6))
 
 #### 4. KI-Einsatz dokumentieren
 
 > **Dateien:** [AI_USAGE.md](AI_USAGE.md)
 
-- [ ] **KI-Einsatz bei der Weiterentwicklung kritisch dokumentieren (empfohlen):** Einen tatsächlichen substanziellen Einsatz nach PB §13 in [AI_USAGE.md](AI_USAGE.md) auswerten. Ein Fall aus Block 6 gehört zur Empfehlung von fünf Fällen insgesamt. ([PB §13](docs/task_description/Projektbeschreibung_Photo_Album.md#13-einsatz-von-ki))
+- [x] **KI-Einsatz bei der Weiterentwicklung kritisch dokumentieren (empfohlen):** Einen tatsächlichen substanziellen Einsatz nach PB §13 in [AI_USAGE.md](AI_USAGE.md) auswerten. Ein Fall aus Block 6 gehört zur Empfehlung von fünf Fällen insgesamt. ([PB §13](docs/task_description/Projektbeschreibung_Photo_Album.md#13-einsatz-von-ki))
 
 #### Blockabschluss
 
@@ -460,7 +460,7 @@ Die Listen ab Block 2 sind Arbeitslisten. Ein vorhandener Entwurf erfüllt einen
 > **Dateien:** [CHANGE_REQUEST.md](CHANGE_REQUEST.md) · [docs/REFACTORING.md](docs/REFACTORING.md) · [TESTING.md](TESTING.md) · `pom.xml` · [README.md](README.md) · [CHANGELOG.md](CHANGELOG.md) · geänderte Quellcode- und Testdateien.
 > **Nachweise:** PR, Reviews, CI und Git-Tags.
 
-- [ ] **Abschlussstand für den PR vorbereiten:** Projektversion in `pom.xml` auf `1.1.0` setzen, die JAR-Namen in der [README](README.md) aktualisieren und Änderungen für `v1.1.0` in [CHANGELOG.md](CHANGELOG.md) festhalten. Kanban-Board und Sammel-Issue abgleichen, Aufgaben abhaken, Erledigt-Datum in der [Roadmap](ROADMAP.md) eintragen und den Stand auf den Arbeitsbranch pushen.
+- [x] **Abschlussstand für den PR vorbereiten:** Projektversion in `pom.xml` auf `1.1.0` setzen, die JAR-Namen in der [README](README.md) aktualisieren und Änderungen für `v1.1.0` in [CHANGELOG.md](CHANGELOG.md) festhalten. Kanban-Board und Sammel-Issue abgleichen, Aufgaben abhaken, Erledigt-Datum in der [Roadmap](ROADMAP.md) eintragen und den Stand auf den Arbeitsbranch pushen.
 - **Änderungen über PR, Review und grüne CI zusammenführen:** Tests, Analyse, Refactoring-Dokumentation und umgesetzten Stand im Repository zusammenführen. ([PB §9](docs/task_description/Projektbeschreibung_Photo_Album.md#9-implementierung-git-und-ci-block-4); [PB §10](docs/task_description/Projektbeschreibung_Photo_Album.md#10-testing-und-qualitätssicherung-block-5-und-6); [PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6); [PB §12](docs/task_description/Projektbeschreibung_Photo_Album.md#12-wartung-und-refactoring-block-6))
 - **Release `v1.1.0` erstellen und `block-6` setzen:** Beide Tags auf den Merge-Commit des umgesetzten Change Requests setzen und bis Block 7 auf GitHub pushen. ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine); [PB §9](docs/task_description/Projektbeschreibung_Photo_Album.md#9-implementierung-git-und-ci-block-4); [Block 6, S. 11](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=11))
 

@@ -4,6 +4,7 @@ import de.commitmentissues.photoalbum.application.AddPhotoUseCase;
 import de.commitmentissues.photoalbum.application.CreateAlbumUseCase;
 import de.commitmentissues.photoalbum.application.DeleteAlbumUseCase;
 import de.commitmentissues.photoalbum.application.DeletePermanentlyUseCase;
+import de.commitmentissues.photoalbum.application.EditPhotoTagsUseCase;
 import de.commitmentissues.photoalbum.application.EditPhotoTextsUseCase;
 import de.commitmentissues.photoalbum.application.ListAlbumsUseCase;
 import de.commitmentissues.photoalbum.application.ListTrashUseCase;
@@ -26,6 +27,7 @@ public record UseCases(
         AddPhotoUseCase addPhoto,
         LoadPhotoUseCase loadPhoto,
         EditPhotoTextsUseCase editPhotoTexts,
+        EditPhotoTagsUseCase editPhotoTags,
         RemovePhotoUseCase removePhoto,
         ListTrashUseCase listTrash,
         RestoreTrashEntryUseCase restoreTrashEntry,

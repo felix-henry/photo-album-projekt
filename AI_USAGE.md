@@ -110,12 +110,38 @@ Aufgabe: Schreibe eine vollständige JUnit-5-Testklasse `DeletePermanentlyPartia
 
 ## Fall 5 – Refactoring prüfen, Block 6
 
-Geplant (empfohlen).
+| Feld | Inhalt |
+| --- | --- |
+| **Aufgabe/Ziel** | Einen KI-Vorschlag für ein Refactoring prüfen und anhand des Diffs und der Tests bewerten, ob das Verhalten erhalten bleibt. Der Agent sollte eine Stelle mit Smell und Metrik auswählen, die den Change Request CR-1 erleichtert, sie in kleinen Schritten umbauen und das Ergebnis in [docs/REFACTORING.md](docs/REFACTORING.md) dokumentieren. |
+| **Werkzeug/Modell und Prompt oder Skill** | Claude Code in der Desktop-App mit Claude Opus 5.5 am 22.11.2026. Anders als in Fall 3 hat der Agent in dieser Sitzung selbst gebaut, committet und auf `block-6` gepusht. Kontext waren ROADMAP Block 6, AGENTS.md, die Impact Analysis in CHANGE_REQUEST.md und der Code auf `block-6`. [Arbeitsauftrag](#prompt-zu-fall-5) |
+| **Ergebnis** | Der Agent fand den Smell *Duplicated Code*: denselben Ladeblock in fünf Use Cases und dieselbe Foto-Suche an drei Stellen. Er baute in zwei Commits um (`2b0a107` `AlbumLookup.load`, `8afd7d1` `Album.findPhoto`), ließ nach jedem Schritt `.\mvnw.cmd verify` laufen (234 Tests grün) und schrieb REFACTORING.md mit Messwerten vorher und nachher. Tests musste er nicht ändern. |
+| **Kritische Bewertung** | (1) **Verhaltensabweichung im Diff:** In Schritt 2 vergleicht die Suche jetzt `PhotoId` statt `UUID`. Eine `null`-Foto-ID führt dadurch zu einer `NullPointerException` statt zur Meldung „Das Foto wurde nicht gefunden.“. Das fiel erst bei der Diff-Prüfung über den Konstruktor von `PhotoId` auf, nicht durch die Tests: Kein Test übergibt `null`. Grüne Tests allein belegen die Verhaltensneutralität also nicht. (2) **Falsche Aussagen im Entwurf der Dokumentation:** Der Agent schrieb zuerst, im Paket seien 25 Zeilen weggefallen, und `RenameAlbumUseCase` lade über `AlbumLibrary`. Der Abgleich mit `git diff --shortstat` und dem Quelltext zeigte: In den Use Cases fallen 29 Zeilen weg, die neue Klasse hat 29, die Gesamtlänge bleibt gleich, und `RenameAlbumUseCase` lädt mit `findAll`. Beides wurde vor dem Commit korrigiert. Ähnlich bei der Coverage in diesem Block: Die zwei Zeilen in `Trash` mit nicht ausgeführtem Lambda hatte der Agent zuerst als grün beschrieben; JaCoCo zeigt sie gelb. (3) **Nutzen:** Das Refactoring ist klein. Dass es CR-1 erleichtert, ist eine Erwartung aus der Impact Analysis und zeigt sich erst bei der Umsetzung. |
+| **Entscheidung** | **Übernommen:** beide Refactoring-Schritte als eigene `refactor`-Commits ohne fachliche Änderung. **Angepasst:** die Zahlen und die Aussage zu `RenameAlbumUseCase` in REFACTORING.md. Die `null`-Abweichung bleibt, weil die Album-ID sich schon vorher so verhielt und `AlbumWindow` die ID immer aus einer `PhotoSummary` nimmt; sie ist in REFACTORING.md, Abschnitt 3 begründet. **Verworfen:** auch `RenameAlbumUseCase` auf `AlbumLookup` umzustellen, weil er alle Alben lädt und eigene Meldungen hat; das hätte Verhalten geändert. |
+
+### Prompt zu Fall 5
+
+Arbeitsauftrag, zusammengefasst aus der Sitzung:
+
+```text
+Bearbeite Block 6 (Issue #28) Schritt für Schritt nach der ROADMAP und AGENTS.md. Immer nur den aktuellen Roadmap-Punkt, Umfang auf das Nötige beschränken, danach prüfen, ob das Ergebnis fachlich stimmt und zum Gesamtprojekt passt.
+Aktueller Punkt: Refactoring. Wähle eine intern verbesserungsbedürftige Stelle mit Nachweis (Klasse, Metrik, Smell), vorzugsweise eine, die den Change Request CR-1 erleichtert. Gehe nach den fünf Schritten aus Block 6, S. 10 vor: Verhalten mit grünen Tests absichern, kleine Strukturänderung, Tests ausführen, Diff auf Verhaltensneutralität prüfen, eigener Refactoring-Commit. Dokumentiere Ausgangssituation, Problem, Schritte, Ergebnis und Testabsicherung in docs/REFACTORING.md.
+```
+
+## Fall 6 – Change Request mit einem Coding Agent umsetzen, Block 6
 
 | Feld | Inhalt |
 | --- | --- |
-| **Aufgabe/Ziel** | Einen KI-Vorschlag für ein Refactoring prüfen und anhand des Diffs und der Tests bewerten, ob das Verhalten erhalten bleibt. |
-| **Werkzeug/Modell und Prompt oder Skill** | |
-| **Ergebnis** | |
-| **Kritische Bewertung** | |
-| **Entscheidung** | |
+| **Aufgabe/Ziel** | CR-1 nach der Impact Analysis und den Teamentscheidungen F-1 bis F-5 umsetzen (CHANGE_REQUEST.md): Fotos in mehreren Alben, Entfernen aus einem von mehreren Alben, Tags und Tag-Filter, dazu Regressionstests, Dokumentation und Release `1.1.0`. |
+| **Werkzeug/Modell und Prompt oder Skill** | Claude Code in der Desktop-App mit Claude Opus 5.5 am 28.11.2026. Wie in Fall 5 hat der Agent selbst gebaut, committet und gepusht. Kontext waren CHANGE_REQUEST.md, AGENTS.md, die ADRs und der Code auf `block-6`. [Arbeitsauftrag](#prompt-zu-fall-6) |
+| **Ergebnis** | Zwei `feat`-Commits (Tags in der Domäne; Speicherung mit `photos.json`, Verknüpfen beim Import, Entfernen, Filter, Oberfläche), 38 neue Tests, ADR-004 und Anpassungen in REQUIREMENTS, ADR-001, ADR-002, ARCHITECTURE, TESTING, README und CHANGELOG. `.\mvnw.cmd verify`: 272 Tests grün. |
+| **Kritische Bewertung** | (1) **Abweichung von der eigenen Analyse:** Der Agent legte die Verweise in die Dateiadapter statt in `Album` und einen neuen Port. Das hielt die Änderung klein, widerspricht aber Abschnitt 4.1 der Impact Analysis; die Abweichung ist in ADR-004 und im Rückblick begründet und muss im Review bestätigt werden. (2) **Vorhersage der roten Tests:** Die Mini-Analyse traf den einen Test, der rot wurde. Die längere Liste in Abschnitt 5.1 war zu pessimistisch, weil sie vom ursprünglichen Entwurf ausging. (3) **Lücken, die erst beim Umsetzen auffielen:** Ohne die Regel „Papierkorb ergänzt nur“ hätte ein Wiederherstellen ältere Texte zurückgeschrieben; ohne das Entfernen aus `photos.json` wären Texte gelöschter Fotos liegen geblieben (SR-01). Beides fand der Agent beim Durchdenken der Abläufe, nicht durch einen roten Test; dafür gibt es jetzt `PhotoCatalogTest.trashDoesNotOverwriteNewerTexts` und `deletingCopyRemovesCatalogEntry`. (4) **Nicht geprüft:** Die Oberfläche wurde nur gestartet, nicht durchgeklickt. (5) **Erst im Review gefunden:** Der Löschfehler bei zwei Kacheln mit demselben Foto (Gegenmaßnahme zu R-2 nicht umgesetzt) und der falsche Fehler in `FileAlbumRepository.save` beim Ändern von Texten und Tags. Weder der Agent noch die 272 Tests hatten sie erkannt, weil die Tests jeweils nur eine Kachel und Fakes ohne zweiten Schreibschritt nutzten. Behoben im Review mit Tests, die ohne Korrektur anschlagen (CHANGE_REQUEST.md, Abschnitt 10.3). |
+| **Entscheidung** | **Übernommen:** Code, Tests und Dokumentation, nachdem der Agent Diff und Testbericht geprüft hat; Alex und das Team prüfen sie im Review. **Angepasst:** In `EditPhotoTagsUseCase` fehlten zunächst Tests für zwei Meldungen; nach der Coverage-Messung ergänzt (Anwendung wieder 91 % Zweige). **Offen:** Systemtest der Oberfläche im Review. |
+
+### Prompt zu Fall 6
+
+Arbeitsauftrag, zusammengefasst aus der Sitzung:
+
+```text
+Setze den Change Request CR-1 nach der Impact Analysis in CHANGE_REQUEST.md und den Teamentscheidungen F-1 bis F-5 aus Abschnitt 9 um. Halte dich an AGENTS.md: einen Roadmap-Punkt nach dem anderen, Umfang auf das Nötige beschränken, Geschäftsregeln in der Domäne, Dateizugriffe über die Ports.
+Sichere geändertes und vorhandenes Verhalten mit Tests ab, die den Akzeptanzkriterien zugeordnet sind, und prüfe nach jedem Schritt mit .\mvnw.cmd verify. Passe REQUIREMENTS, ARCHITECTURE, die ADRs, TESTING.md, README und CHANGELOG an, setze die Version auf 1.1.0 und schreibe den Rückblick in CHANGE_REQUEST.md. Melde Abweichungen von der Impact Analysis und was du nicht prüfen konntest. Stelle den PR danach auf Review.
+```

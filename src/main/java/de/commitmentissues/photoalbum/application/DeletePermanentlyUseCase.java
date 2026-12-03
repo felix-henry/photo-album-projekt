@@ -66,7 +66,7 @@ public class DeletePermanentlyUseCase {
             return Result.failure("Der Papierkorb konnte nicht gespeichert werden.");
         }
 
-        List<PhotoId> removed = DueEntryCleanup.deleteCopies(entry, photosInAlbums, photoStorage);
+        List<PhotoId> removed = DueEntryCleanup.deleteCopies(entry, trash, photosInAlbums, photoStorage);
         int kept = all.size() - removed.size();
         if (kept == 0) {
             return Result.success(null);

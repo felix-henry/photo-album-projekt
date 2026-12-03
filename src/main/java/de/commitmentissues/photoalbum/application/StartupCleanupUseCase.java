@@ -50,10 +50,14 @@ public class StartupCleanupUseCase {
     }
 
     /**
-     * Liegt dieselbe Foto-ID in einem Album und im Papierkorb, bleibt das Foto im Album (A-11).
+     * Liegt dieselbe Foto-ID in einem Album und in einem Einzelfoto-Eintrag, bleibt das Foto im Album (A-11).
+     * Kacheln bleiben unverändert: Sie dürfen Fotos enthalten, die noch in anderen Alben liegen (CR-1.2).
      */
     private static void removeDuplicates(Trash trash, Set<PhotoId> photosInAlbums) {
         for (TrashEntry entry : trash.getEntries()) {
+            if (entry.isAlbum()) {
+                continue;
+            }
             List<PhotoId> duplicates = entry.getPhotos().stream()
                     .map(Photo::getId)
                     .filter(photosInAlbums::contains)

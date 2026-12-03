@@ -53,7 +53,7 @@ class InMemoryTrashRepository implements TrashRepository {
                 .map(entry -> TrashEntry.restore(entry.getId(), entry.getDeletedAt(), entry.getOriginAlbumId(),
                         entry.getOriginAlbumName(), entry.isAlbum(), entry.getPhotos().stream()
                                 .map(photo -> Photo.restore(photo.getId(), photo.getContentHash(),
-                                        photo.getTitle(), photo.getDescription()))
+                                        photo.getTitle(), photo.getDescription(), photo.getTags()))
                                 .toList()))
                 .toList();
         return new Trash(entries);

@@ -32,7 +32,7 @@ Ein Pfeil bedeutet „hängt ab von“. Die Infrastruktur implementiert die Port
 | UI | Zeigt Alben, Fotos und den Papierkorb an, nimmt Eingaben entgegen und zeigt Meldungen. Enthält keine Geschäftsregeln und greift nicht auf Dateien zu. | `AlbumOverviewWindow`, `AlbumWindow`, `TrashWindow`, die Dialoge, der Bildpuffer `ImageBuffer` und die gemeinsame Dateiauswahl `PhotoFileChooser` |
 | Anwendung | Ein Use Case je Nutzerziel, dazu die Bereinigung beim Start. Lädt das Album über einen Port, lässt die Domäne entscheiden und speichert das Ergebnis. Legt die Ports als Interfaces fest. Gibt der UI nur `Result` und einfache Datenklassen wie `AlbumSummary` zurück. | `AddPhotoUseCase`, `CreateAlbumUseCase`, `RestoreTrashEntryUseCase`, `StartupCleanupUseCase` und weitere; Ports `AlbumRepository`, `TrashRepository`, `PhotoStorage`, `ImageHasher` |
 | Domäne | Enthält die Geschäftsregeln aus [REQUIREMENTS.md](REQUIREMENTS.md): Albumname, höchstens 100 Fotos, kein Duplikat, Textlängen und Papierkorbfristen. Nur die technische Dateiprüfung nach A-03 liegt im Adapter (Abschnitt 2). Die Bereinigung beim Start nach A-11 koordiniert `StartupCleanupUseCase`, weil sie Alben, Papierkorb und Kopien zusammen betrachtet. | `Album`, `Photo`, `AlbumLibrary`, `Trash`, `TrashEntry` |
-| Infrastruktur | Setzt die Ports technisch um: JSON-Dateien, App-Kopien der Bilder, Bildprüfung und Inhaltshash. Das Speicherformat beschreibt Abschnitt 10. | `FileAlbumRepository`, `FileTrashRepository`, `FilePhotoStorage`, `Sha256ImageHasher` |
+| Infrastruktur | Setzt die Ports technisch um: JSON-Dateien, App-Kopien der Bilder, Bildprüfung und Inhaltshash. Das Speicherformat beschreibt Abschnitt 10. | `FileAlbumRepository`, `FileTrashRepository`, `FilePhotoStorage`, `Sha256ImageHasher`, das Fotoverzeichnis `PhotoCatalog` (ADR-004) |
 
 Die Oberfläche nutzt Swing, weil es im JDK enthalten ist und keine zusätzliche Abhängigkeit braucht. Die Klassen leiten sich aus den [CRC-Karten](docs/design/crc-karten.md) ab und stehen im [Klassendiagramm](#3-klassendiagramm). Die Ports beschreibt [Abschnitt 2](#2-komponenten-und-ports).
 
@@ -131,6 +131,7 @@ Die Folien fragen zusätzlich nach Werkzeugen für einen Agenten „Fotos aufrä
 - [ADR-001: Speicherung als JSON-Dateien hinter Ports](docs/adr/ADR-001-speicherung.md) mit den Mustern Repository und Adapter
 - [ADR-002: Fehlerbehandlung über Exceptions und Result](docs/adr/ADR-002-fehlerbehandlung.md)
 - [ADR-003: Gson für JSON-Dateien](docs/adr/ADR-003-json-bibliothek.md)
+- [ADR-004: Zentrales Fotoverzeichnis mit Verweisen aus Alben und Papierkorb](docs/adr/ADR-004-fotoverzeichnis.md) (CR-1, `v1.1.0`)
 
 ## 9. Schwächen und offene Punkte
 
@@ -148,8 +149,9 @@ Die App speichert alle Daten im Ordner `.photo-album` im Benutzerverzeichnis, un
 
 | Pfad | Inhalt | Adapter |
 |---|---|---|
-| `albums/<AlbumId>.json` | Ein Album mit ID, Name und seinen Fotos samt Inhaltshash, Titel und Beschreibung, in der Reihenfolge des Hinzufügens | `FileAlbumRepository` |
-| `trash.json` | Alle Papierkorbeinträge: Kacheln gelöschter Alben und einzeln entfernte Fotos | `FileTrashRepository` |
+| `photos.json` | Das Fotoverzeichnis: jedes Foto mit ID, Inhaltshash, Titel, Beschreibung und Tags (ADR-004) | `PhotoCatalog`, genutzt von den drei Adaptern darunter |
+| `albums/<AlbumId>.json` | Ein Album mit ID, Name und den IDs seiner Fotos in der Reihenfolge des Hinzufügens. Ein Foto kann in mehreren Alben stehen (CR-1.1). | `FileAlbumRepository` |
+| `trash.json` | Alle Papierkorbeinträge: Kacheln gelöschter Alben und einzeln entfernte Fotos, mit den IDs ihrer Fotos | `FileTrashRepository` |
 | `photos/<PhotoId>` | Die App-Kopie eines Bildes, bytegleich zur ausgewählten Datei und ohne Dateiendung | `FilePhotoStorage` |
 
 Die JSON-Dateien sind UTF-8-kodiert und eingerückt, damit sie lesbar bleiben. Gson schreibt sie über eigene Dateiklassen, nicht über die Domänenklassen (ADR-003). IDs sind UUIDs, der Inhaltshash ist ein SHA-256-Wert mit 64 Hexadezimalzeichen, und Zeitpunkte stehen als ISO-8601-Text in UTC. In den Beispielen sind IDs und Hashes gekürzt.
@@ -160,8 +162,16 @@ Albumdatei `albums/<AlbumId>.json`:
 {
   "id": "35154bc3-…",
   "name": "Urlaub",
+  "photoIds": ["4d240acf-…"]
+}
+```
+
+Fotoverzeichnis `photos.json`:
+
+```json
+{
   "photos": [
-    { "id": "4d240acf-…", "contentHash": "1f4ccd53…", "title": "Am Strand", "description": "" }
+    { "id": "4d240acf-…", "contentHash": "1f4ccd53…", "title": "Am Strand", "description": "", "tags": ["meer", "sommer"] }
   ]
 }
 ```
@@ -177,19 +187,18 @@ Papierkorb `trash.json`:
       "originAlbumId": "35154bc3-…",
       "originAlbumName": "Urlaub",
       "album": false,
-      "photos": [
-        { "id": "4d240acf-…", "contentHash": "1f4ccd53…", "title": "Am Strand", "description": "" }
-      ]
+      "photoIds": ["4d240acf-…"]
     }
   ]
 }
 ```
 
-`album` ist `true` für die Kachel eines gelöschten Albums und `false` für ein einzeln entferntes Foto. Ein Foto steht im Papierkorb in derselben Form wie in der Albumdatei. So behält ein wiederhergestelltes Foto ID, Hash und Texte, und seine App-Kopie bleibt unter derselben ID erreichbar.
+`album` ist `true` für die Kachel eines gelöschten Albums und `false` für ein einzeln entferntes Foto. Ein Foto steht im Papierkorb wie im Album nur als ID; ID, Hash, Texte und Tags kommen aus `photos.json`. So behält ein wiederhergestelltes Foto alle Angaben, und seine App-Kopie bleibt unter derselben ID erreichbar. Dateien von `v1.0.0` enthalten statt `photoIds` vollständige Fotos in `photos`; sie bleiben lesbar und werden beim nächsten Speichern umgestellt (ADR-004).
 
 Regeln beim Lesen und Schreiben:
 
 - Jede JSON-Datei entsteht zuerst als `<Name>.tmp` und ersetzt dann die alte Datei in einem Schritt. App-Kopien entstehen ebenso über `<PhotoId>.tmp` (ADR-002).
-- Fehlt `trash.json`, ist der Papierkorb leer. Fehlt bei einem Album `photos`, hat es keine Fotos. Fehlen bei einem Foto `title` oder `description`, gelten die Texte als leer. So bleiben Dateien aus früheren Ständen lesbar.
-- Fehlt eine Pflichtangabe wie ID, Name, Inhaltshash, Löschzeitpunkt oder die Art des Eintrags, passt die ID einer Albumdatei nicht zu ihrem Dateinamen, oder verletzt der Inhalt eine Regel der Domäne, ist die Datei nicht lesbar. `findAll` und `load` melden das als Fehler, statt die Datei zu überspringen (ADR-002, AK-02.3, AK-N02.2).
+- Ein Album schreibt zuerst seine Fotos in `photos.json` und dann seine Albumdatei. Der Papierkorb ergänzt in `photos.json` nur fehlende Fotos. Löscht die App eine Kopie, entfernt sie auch deren Eintrag in `photos.json` (ADR-004, SR-01).
+- Fehlt `trash.json`, ist der Papierkorb leer. Fehlt `photos.json`, ist das Verzeichnis leer. Fehlen bei einem Foto `tags`, hat es keine Tags. Fehlen bei einem Album `photoIds` und `photos`, hat es keine Fotos. Fehlen bei einem Foto `title` oder `description`, gelten die Texte als leer. So bleiben Dateien aus früheren Ständen lesbar.
+- Fehlt eine Pflichtangabe wie ID, Name, Inhaltshash, Löschzeitpunkt oder die Art des Eintrags, fehlt ein verwiesenes Foto in `photos.json`, passt die ID einer Albumdatei nicht zu ihrem Dateinamen, oder verletzt der Inhalt eine Regel der Domäne, ist die Datei nicht lesbar. `findAll` und `load` melden das als Fehler, statt die Datei zu überspringen (ADR-002, AK-02.3, AK-N02.2).
 - `photos/` enthält nur App-Kopien. Dateien, deren Name keine Foto-ID ist, beachtet die App nicht.

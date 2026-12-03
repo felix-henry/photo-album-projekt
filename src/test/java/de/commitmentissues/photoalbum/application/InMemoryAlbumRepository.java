@@ -17,6 +17,7 @@ class InMemoryAlbumRepository implements AlbumRepository {
 
     private final List<Album> albums = new ArrayList<>();
     boolean failOnLoad;
+    boolean failOnFindAll;
     boolean failOnSave;
     boolean failOnDelete;
 
@@ -33,7 +34,7 @@ class InMemoryAlbumRepository implements AlbumRepository {
 
     @Override
     public List<Album> findAll() {
-        if (failOnLoad) {
+        if (failOnLoad || failOnFindAll) {
             throw new StorageException("Lesefehler simuliert");
         }
         return albums.stream().map(InMemoryAlbumRepository::copy).toList();
@@ -63,7 +64,7 @@ class InMemoryAlbumRepository implements AlbumRepository {
     private static Album copy(Album album) {
         List<Photo> photos = album.getPhotos().stream()
                 .map(photo -> Photo.restore(photo.getId(), photo.getContentHash(),
-                        photo.getTitle(), photo.getDescription()))
+                        photo.getTitle(), photo.getDescription(), photo.getTags()))
                 .toList();
         return Album.restore(album.getId(), album.getName(), photos);
     }
