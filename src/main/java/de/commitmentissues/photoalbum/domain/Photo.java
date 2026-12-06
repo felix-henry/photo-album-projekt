@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.function.Predicate;
 
 /**
  * Ein Foto mit seiner App-Kopie. Es kann in mehreren Alben liegen (FA-11). Der Inhaltshash erkennt bytegleiche
@@ -36,7 +37,7 @@ public class Photo {
         }
         this.title = checkTitle(title);
         this.description = checkDescription(description);
-        this.tags = checkTags(tags);
+        this.tags = checkTags(tags, tag -> true);
     }
 
     /**
@@ -54,7 +55,8 @@ public class Photo {
     }
 
     /**
-     * Stellt ein gespeichertes Foto mit Texten und Tags wieder her (FA-12). Die Tagregeln gelten auch hier.
+     * Stellt ein gespeichertes Foto mit Texten und Tags wieder her (FA-12). Bisher zulässige
+     * rein unsichtbare Tags bleiben beim Lesen erhalten (A-13).
      */
     public static Photo restore(PhotoId id, String contentHash, String title, String description,
             List<String> tags) {
@@ -89,7 +91,7 @@ public class Photo {
      * Regel, bleiben die bisherigen Tags unverändert.
      */
     public void changeTags(List<String> newTags) {
-        this.tags = checkTags(newTags);
+        this.tags = checkTags(newTags, tags::contains);
     }
 
     /**
@@ -120,7 +122,7 @@ public class Photo {
         return title;
     }
 
-    private static List<String> checkTags(List<String> tags) {
+    private static List<String> checkTags(List<String> tags, Predicate<String> mayKeepInvisible) {
         Objects.requireNonNull(tags, "tags");
         if (tags.size() > MAX_TAGS) {
             throw new DomainException(Violation.TOO_MANY_TAGS);
@@ -128,11 +130,11 @@ public class Photo {
         List<String> checked = new ArrayList<>();
         for (String tag : tags) {
             String normalized = normalizeTag(tag);
-            int length = TextLength.count(normalized);
-            if (length == 0) {
+            if (normalized.isEmpty() || (!TextLength.hasVisibleCharacter(normalized)
+                    && !mayKeepInvisible.test(normalized))) {
                 throw new DomainException(Violation.TAG_EMPTY);
             }
-            if (length > MAX_TAG_LENGTH) {
+            if (TextLength.count(normalized) > MAX_TAG_LENGTH) {
                 throw new DomainException(Violation.TAG_TOO_LONG);
             }
             if (checked.contains(normalized)) {

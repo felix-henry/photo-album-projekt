@@ -33,7 +33,7 @@ Jeder automatisierte Test mit AK-Bezug nennt seine AK-ID am Anfang von `@Display
 | AK | Verfahren | Testmethode |
 | --- | --- | --- |
 | AK-01.1 | Äquivalenzklassen | `CreateAlbumUseCaseTest.savesValidAlbum`<br>`AlbumTest.stripsOuterSpaces` |
-| AK-01.3 | Äquivalenzklassen | `CreateAlbumUseCaseTest.rejectsBlankName`<br>`AlbumTest.rejectsBlankName` |
+| AK-01.3 | Äquivalenzklassen | `CreateAlbumUseCaseTest.rejectsBlankName`<br>`AlbumTest.rejectsBlankName`<br>`AlbumNameLabTest.rejectsInvisibleAlbumName` |
 | AK-01.4 | Grenzwertanalyse | `AlbumTest.acceptsFiftyCharactersWithEmoji` |
 | AK-01.5 | Grenzwertanalyse | `CreateAlbumUseCaseTest.rejectsTooLongName`<br>`AlbumTest.rejectsFiftyOneCharacters` |
 | AK-01.6 | Szenario aus dem AK | `CreateAlbumUseCaseTest.reportsSaveFailure`<br>`FileAlbumRepositoryTest.reportsSaveFailure` |
@@ -100,7 +100,7 @@ Akzeptanzkriterien aus CR-1 (`v1.1.0`, Abschnitt 4.4):
 | AK-12.1 | Grenzwertanalyse | `PhotoTagTest.acceptsFifthTagInNormalizedForm`<br>`EditPhotoTagsUseCaseTest.savesTags` |
 | AK-12.2 | Grenzwertanalyse | `PhotoTagTest.rejectsSixthTag`<br>`EditPhotoTagsUseCaseTest.rejectsSixTags` |
 | AK-12.3 | Äquivalenzklassen | `PhotoTagTest.rejectsTagDifferingOnlyInCase`<br>`EditPhotoTagsUseCaseTest.rejectsDuplicateTag` |
-| AK-12.4 | Grenzwertanalyse | `PhotoTagTest.checksTagLength` (0, 1, 20, 21 Zeichen)<br>`EditPhotoTagsUseCaseTest.rejectsEmptyTag`<br>`EditPhotoTagsUseCaseTest.rejectsTooLongTag` |
+| AK-12.4 | Grenzwertanalyse und Äquivalenzklassen | `PhotoTagTest.checksTagLength` (0, 1, 20, 21 Zeichen und rein unsichtbare Tags)<br>`EditPhotoTagsUseCaseTest.rejectsEmptyTag`<br>`EditPhotoTagsUseCaseTest.rejectsTooLongTag` |
 | AK-12.5 | Szenario aus dem AK | `PhotoTagTest.removesOneTag` |
 | AK-13.1 | Äquivalenzklassen | `EditPhotoTagsUseCaseTest.filtersByTagIgnoringCase` |
 | AK-13.2 | Grenzwertanalyse | `EditPhotoTagsUseCaseTest.showsNoPhotosWithoutHit` |
@@ -123,7 +123,7 @@ Gewählt sind die Namensregel für Alben (A-02 mit der Zeichenzählung nach A-04
 
 ### 3.1 Verfahren 1: Äquivalenzklassen und Grenzwerte für den Albumnamen
 
-Regel A-02: Nach dem Entfernen äußerer Leerzeichen sind 1 bis 50 Zeichen erlaubt. Die Namen aktiver Alben sind unabhängig von Groß- und Kleinschreibung eindeutig. Ein Emoji zählt als ein Zeichen (A-04).
+Regel A-02: Nach dem Entfernen äußerer Leerzeichen sind 1 bis 50 Zeichen erlaubt. Ein neu eingegebener Name enthält mindestens ein sichtbares Zeichen. Die Namen aktiver Alben sind unabhängig von Groß- und Kleinschreibung eindeutig. Ein Emoji zählt als ein Zeichen (A-04).
 
 | Klasse | Typ | Beschreibung | Repräsentant | Erwartetes Verhalten | Testmethode |
 | --- | --- | --- | --- | --- | --- |
@@ -132,8 +132,8 @@ Regel A-02: Nach dem Entfernen äußerer Leerzeichen sind 1 bis 50 Zeichen erlau
 | ÄK3 | ungültig | nur Leerraum: Leerzeichen, Tabulator, Zeilenumbruch | „\t\n \t“ | wie ÄK2 | `AlbumNameLabTest.rejectsNameOfTabsAndLineBreaks`, `AlbumTest.rejectsBlankName` |
 | ÄK4 | ungültig | mehr als 50 Zeichen | 51 × „👨‍👩‍👧“ | „Der Albumname darf höchstens 50 Zeichen lang sein.“, kein Album gespeichert | `AlbumNameLabTest.rejectsFiftyOneComposedEmoji`, `AlbumTest.rejectsFiftyOneCharacters` |
 | ÄK5 | ungültig | Name eines aktiven Albums in anderer Groß- und Kleinschreibung, auch bei Umlauten | „äPFEL UND öL“ neben „Äpfel und Öl“ | „Dieser Albumname ist bereits vergeben.“, Alben unverändert | `AlbumNameLabTest.rejectsNameDifferingOnlyInUmlautCase`, `CreateAlbumUseCaseTest.rejectsTakenName` |
-| ÄK6 | offen | nur unsichtbare Zeichen, die nicht als Leerraum gelten: geschütztes Leerzeichen (U+00A0), Nullbreite-Leerzeichen (U+200B) | „ “ | Derzeit als Name mit 1 Zeichen angenommen; das Album hat dann einen unsichtbaren Namen. | offene Frage 1 |
-| ÄK7 | offen | gleich aussehender Name in anderer Unicode-Schreibweise: „é“ als ein Zeichen oder als „e“ mit Akzent, „ß“ und „SS“ | „Café“ neben „Café“ (zerlegt) | Derzeit als verschiedene Namen angenommen; zwei Alben sehen gleich aus. | offene Frage 2 |
+| ÄK6 | ungültig | neu eingegebener Name nur aus Leerraum, Steuer- oder Formatzeichen, etwa geschütztes Leerzeichen (U+00A0) und Nullbreite-Leerzeichen (U+200B) | U+00A0 oder U+200B | wie ÄK2 | `AlbumNameLabTest.rejectsInvisibleAlbumName`, `AlbumLibraryTest.rejectsBlankNameAndKeepsOldName` |
+| ÄK7 | bekannte Einschränkung | Unicode-Varianten außerhalb des bisherigen Vergleichs | „Café“ mit zusammengesetztem oder zerlegtem `é`, „Straße“ und „STRASSE“ | Die Varianten können weiterhin als unterschiedliche Namen gespeichert werden. | [#45](https://github.com/felix-henry/photo-album-projekt/issues/45) |
 
 Der Wert `null` ist keine Klasse für Nutzereingaben: Bricht der Nutzer den Dialog ab, ruft die Oberfläche den Use Case nicht auf (AK-01.2, Systemtest).
 
@@ -144,10 +144,9 @@ Der Wert `null` ist keine Klasse für Nutzereingaben: Bricht der Nutzer den Dial
 | 50 Zeichen | 50 × „👨‍👩‍👧“; 49 × „a“ und „📷“ mit äußeren Leerzeichen | angenommen | `AlbumNameLabTest.acceptsFiftyComposedEmoji`, `AlbumTest.acceptsFiftyCharactersWithEmoji` |
 | 51 Zeichen | 51 × „👨‍👩‍👧“; 51 × „a“ mit äußeren Leerzeichen | abgelehnt (ÄK4) | `AlbumNameLabTest.rejectsFiftyOneComposedEmoji`, `AlbumTest.rejectsFiftyOneCharacters` |
 
-Offene fachliche Fragen (an die Auftraggeberin, festgehalten in [#45](https://github.com/felix-henry/photo-album-projekt/issues/45)):
+Die Korrektur zu ÄK6 gilt auch für neue Tags (AK-12.4). `PersistenceIntegrationTest.keepsLegacyInvisibleNamesAndTagsEditable` prüft das Lesen und Bearbeiten von Altwerten. `RestoreTrashEntryUseCaseTest.restoresLegacyNameButRejectsItAsNewInput` prüft die Übernahme eines gespeicherten Namens aus dem Papierkorb und die Ablehnung derselben Zeichen bei einer neuen Eingabe.
 
-1. Sollen Namen aus unsichtbaren Zeichen wie leere Namen abgelehnt werden (ÄK6)?
-2. Sollen gleich aussehende Namen in anderer Unicode-Schreibweise als derselbe Name gelten (ÄK7)?
+Mit der Korrektur bestanden auf `block-7` lokal 293 reguläre Tests unter JDK 21 mit Maven 3.10.2 und JUnit 5.14.5. Die Performance-Messung in Abschnitt 7 ist ein eigener Lauf.
 
 ### 3.2 Verfahren 2: Entscheidungstabelle für UC-01 „Foto hinzufügen“
 
@@ -223,7 +222,7 @@ Das Refactoring (`AlbumLookup`, `Album.findPhoto`, [docs/REFACTORING.md](docs/RE
 | Rot geworden, wie in der Impact Analysis vorhergesagt | `StartupCleanupUseCaseTest.removesOnlyDuplicateFromTile`: Die Regel aus A-11 hätte ein geteiltes Foto aus einer Kachel genommen. Der Test heißt jetzt `keepsSharedPhotoInTile` und prüft das neue Verhalten: Kachel und Kopie bleiben vollständig (CR-1.2, ADR-002). |
 | Nur angepasst, fachlich unverändert | `RemovePhotoUseCaseTest` (Ergebnistyp `PhotoRemoval`), `PersistenceIntegrationTest.duplicateIsDetectedAfterRestart` (`PhotoSummary` mit Tags), die Fakes `InMemoryAlbumRepository` und `InMemoryTrashRepository` (kopieren die Tags mit) |
 | Unverändert grün | alle übrigen Tests, darunter Duplikat je Album (AK-06.x), Höchstzahl (AK-07.x), Papierkorbfristen (AK-SR01.3, AK-SR01.6), Wiederherstellen (AK-04.x, AK-09.x), Teilerfolg (AK-SR01.4) und die Dateiadapter mit dem neuen Format |
-| Im Review ergänzt (02.12.2026) | 11 Tests: zwei Kacheln mit demselben Foto, einmal endgültig gelöscht und einmal abgelaufen, mit Fakes (`SharedPhotoUseCaseTest`) und mit echten Dateiadaptern nach einem Neustart (`PersistenceIntegrationTest.otherTileStaysRestorableAfterDeletingTile`, `…AfterTileExpires`); Speicherfehler beim Ändern von Texten (`PhotoCatalogTest.failedTextChangeLeavesTitleUnchanged`, `textChangeDoesNotRewriteAlbumFile`); die Rückfallwege bei nicht lesbaren anderen Alben (`SharedPhotoUseCaseTest.createsOwnCopyWhenOtherAlbumsAreUnreadable`, `fallsBackToTrashAndStartupCleanupRemovesEntry`); „Album nicht lesbar“ in `DeleteAlbumUseCaseTest` und `RemovePhotoUseCaseTest`; ein unsichtbarer Tag in `PhotoTagTest.checksTagLength` (offen, #45). Die fünf Tests zu den beiden Fehlern schlagen ohne die Korrekturen an. |
+| Im Review ergänzt (02.12.2026) | 11 Tests: zwei Kacheln mit demselben Foto, einmal endgültig gelöscht und einmal abgelaufen, mit Fakes (`SharedPhotoUseCaseTest`) und mit echten Dateiadaptern nach einem Neustart (`PersistenceIntegrationTest.otherTileStaysRestorableAfterDeletingTile`, `…AfterTileExpires`); Speicherfehler beim Ändern von Texten (`PhotoCatalogTest.failedTextChangeLeavesTitleUnchanged`, `textChangeDoesNotRewriteAlbumFile`); die Rückfallwege bei nicht lesbaren anderen Alben (`SharedPhotoUseCaseTest.createsOwnCopyWhenOtherAlbumsAreUnreadable`, `fallsBackToTrashAndStartupCleanupRemovesEntry`); „Album nicht lesbar“ in `DeleteAlbumUseCaseTest` und `RemovePhotoUseCaseTest`; ein Test zum damals akzeptierten unsichtbaren Tag (`PhotoTagTest.checksTagLength`, in Block 7 für #45 angepasst). Die fünf Tests zu den beiden Fehlern schlagen ohne die Korrekturen an. |
 | Neu | 38 Tests für CR-1: `PhotoTagTest`, `EditPhotoTagsUseCaseTest`, `SharedPhotoUseCaseTest`, `PhotoCatalogTest` (Fotoverzeichnis und Migration von `v1.0.0`) und `PersistenceIntegrationTest.sharedPhotoSurvivesRemovalFromOneAlbum`. Vorher kamen in Block 6 die drei Domänentests aus Abschnitt 8.1 hinzu. |
 
 Die Migration von `v1.0.0` prüfen `PhotoCatalogTest.migratesAlbumFileOfVersionOne` und `PhotoCatalogTest.readsTrashFileOfVersionOne` mit Dateien im alten Format (Risiko R-1).

@@ -26,14 +26,20 @@ import de.commitmentissues.photoalbum.application.AlbumSummary;
 import de.commitmentissues.photoalbum.application.CreateAlbumUseCase;
 import de.commitmentissues.photoalbum.application.DeleteAlbumUseCase;
 import de.commitmentissues.photoalbum.application.DeletePermanentlyUseCase;
+import de.commitmentissues.photoalbum.application.EditPhotoTagsUseCase;
 import de.commitmentissues.photoalbum.application.EditPhotoTextsUseCase;
 import de.commitmentissues.photoalbum.application.LoadPhotoUseCase;
 import de.commitmentissues.photoalbum.application.OpenAlbumUseCase;
 import de.commitmentissues.photoalbum.application.PhotoSummary;
 import de.commitmentissues.photoalbum.application.RemovePhotoUseCase;
+import de.commitmentissues.photoalbum.application.RenameAlbumUseCase;
 import de.commitmentissues.photoalbum.application.RestoreTrashEntryUseCase;
 import de.commitmentissues.photoalbum.application.StartupCleanupUseCase;
 import de.commitmentissues.photoalbum.application.Result;
+import de.commitmentissues.photoalbum.domain.Album;
+import de.commitmentissues.photoalbum.domain.AlbumId;
+import de.commitmentissues.photoalbum.domain.Photo;
+import de.commitmentissues.photoalbum.domain.PhotoId;
 import de.commitmentissues.photoalbum.domain.TrashEntry;
 import de.commitmentissues.photoalbum.infrastructure.FileAlbumRepository;
 import de.commitmentissues.photoalbum.infrastructure.FilePhotoStorage;
@@ -94,6 +100,32 @@ class PersistenceIntegrationTest {
         assertArrayEquals(Files.readAllBytes(original),
                 new LoadPhotoUseCase(new FilePhotoStorage(dataDirectory)).execute(photoId).getValue());
         assertEquals(List.of(), new FileTrashRepository(dataDirectory).load().getEntries());
+    }
+
+    @Test
+    @DisplayName("NFA-02: Unsichtbare Namen und Tags aus Altdaten bleiben lesbar und lassen sich korrigieren")
+    void keepsLegacyInvisibleNamesAndTagsEditable() {
+        String oldName = "\u00A0";
+        String oldTag = "\u200B";
+        FileAlbumRepository albums = new FileAlbumRepository(dataDirectory);
+        Photo photo = Photo.restore(PhotoId.newId(), "hash-strand", "", "", List.of(oldTag));
+        Album legacy = Album.restore(AlbumId.newId(), oldName, List.of(photo));
+        albums.save(legacy);
+        UUID albumId = legacy.getId().value();
+        UUID photoId = photo.getId().value();
+
+        assertEquals(oldName, openAlbum(albumId).name());
+        assertEquals(List.of(oldTag), openAlbum(albumId).photos().getFirst().tags());
+        EditPhotoTagsUseCase editTags = new EditPhotoTagsUseCase(new FileAlbumRepository(dataDirectory));
+        assertTrue(editTags.execute(albumId, photoId, List.of(oldTag, "Meer")).isSuccess());
+        assertEquals(List.of(oldTag, "meer"), openAlbum(albumId).photos().getFirst().tags());
+
+        RenameAlbumUseCase renameAlbum = new RenameAlbumUseCase(new FileAlbumRepository(dataDirectory));
+        assertTrue(renameAlbum.execute(albumId, "Urlaub").isSuccess());
+        assertTrue(editTags.execute(albumId, photoId, List.of("meer")).isSuccess());
+        AlbumDetails corrected = openAlbum(albumId);
+        assertEquals("Urlaub", corrected.name());
+        assertEquals(List.of("meer"), corrected.photos().getFirst().tags());
     }
 
     @Test

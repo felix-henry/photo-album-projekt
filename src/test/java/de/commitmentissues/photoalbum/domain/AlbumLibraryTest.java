@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class AlbumLibraryTest {
 
@@ -66,13 +68,14 @@ class AlbumLibraryTest {
         assertEquals("urlaub", urlaub.getName());
     }
 
-    @Test
-    @DisplayName("AK-03.2: Ein leerer Name wird abgelehnt, der bisherige Name bleibt")
-    void rejectsBlankNameAndKeepsOldName() {
+    @ParameterizedTest
+    @ValueSource(strings = {"  ", "\u00A0", "\u200B"})
+    @DisplayName("AK-03.2: Ein leerer oder rein unsichtbarer Name wird abgelehnt, der bisherige Name bleibt")
+    void rejectsBlankNameAndKeepsOldName(String name) {
         Album urlaub = new Album("Urlaub");
         AlbumLibrary library = new AlbumLibrary(List.of(urlaub));
 
-        DomainException exception = assertThrows(DomainException.class, () -> library.rename(urlaub, "  "));
+        DomainException exception = assertThrows(DomainException.class, () -> library.rename(urlaub, name));
 
         assertEquals(Violation.ALBUM_NAME_EMPTY, exception.getViolation());
         assertEquals("Urlaub", urlaub.getName());

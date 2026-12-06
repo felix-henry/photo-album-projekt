@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import de.commitmentissues.photoalbum.domain.Album;
 
@@ -46,6 +48,17 @@ class AlbumNameLabTest {
     @DisplayName("AK-01.3: Ein Name nur aus Tabulator und Zeilenumbruch wird abgelehnt, nichts wird gespeichert (ÄK3)")
     void rejectsNameOfTabsAndLineBreaks() {
         Result<AlbumSummary> result = useCase.execute("\t\n \t");
+
+        assertEquals("Der Albumname darf nicht leer sein.", result.getMessage());
+        assertEquals(List.of(), albums.names());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\u00A0", "\u200B", "\u00A0 \u200B"})
+    @Tag("fehlerfall")
+    @DisplayName("AK-01.3: Ein Name nur aus Leerraum und Formatzeichen wird abgelehnt (ÄK6)")
+    void rejectsInvisibleAlbumName(String name) {
+        Result<AlbumSummary> result = useCase.execute(name);
 
         assertEquals("Der Albumname darf nicht leer sein.", result.getMessage());
         assertEquals(List.of(), albums.names());
