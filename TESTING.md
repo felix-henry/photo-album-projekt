@@ -227,6 +227,8 @@ Das Refactoring (`AlbumLookup`, `Album.findPhoto`, [docs/REFACTORING.md](docs/RE
 
 Die Migration von `v1.0.0` prüfen `PhotoCatalogTest.migratesAlbumFileOfVersionOne` und `PhotoCatalogTest.readsTrashFileOfVersionOne` mit Dateien im alten Format (Risiko R-1).
 
+**Migrations- und Rollback-Probelauf (Block 7, 03.12.2026).** Unter JDK 21 erzeugten die Dateiadapter aus dem JAR des Tags [`v1.0.0`](https://github.com/felix-henry/photo-album-projekt/tree/v1.0.0) zwei Alben und eine Papierkorbkachel mit Testbildern. Auf einer Kopie las der Kandidat `v1.1.0` (`ad44f95`) den Altbestand, änderte einen Fototitel und speicherte Alben und Papierkorb im neuen Format. In einem neuen Prozess waren Titel, Beschreibungen, Verweise und Bilddateien lesbar. Bytegleiche Altfotos behielten ihre getrennten IDs und Texte. Nach Rückkopieren des vollständigen Backups las `v1.0.0` den ursprünglichen Stand erneut erfolgreich. Der Probelauf verwendete Testdaten und prüfte die Dateiadapter beider JARs.
+
 ## 5. Systemtests und Usability
 
 ### 5.1 Manuelle Systemtests

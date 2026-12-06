@@ -145,3 +145,19 @@ Arbeitsauftrag, zusammengefasst aus der Sitzung:
 Setze den Change Request CR-1 nach der Impact Analysis in CHANGE_REQUEST.md und den Teamentscheidungen F-1 bis F-5 aus Abschnitt 9 um. Halte dich an AGENTS.md: einen Roadmap-Punkt nach dem anderen, Umfang auf das Nötige beschränken, Geschäftsregeln in der Domäne, Dateizugriffe über die Ports.
 Sichere geändertes und vorhandenes Verhalten mit Tests ab, die den Akzeptanzkriterien zugeordnet sind, und prüfe nach jedem Schritt mit .\mvnw.cmd verify. Passe REQUIREMENTS, ARCHITECTURE, die ADRs, TESTING.md, README und CHANGELOG an, setze die Version auf 1.1.0 und schreibe den Rückblick in CHANGE_REQUEST.md. Melde Abweichungen von der Impact Analysis und was du nicht prüfen konntest. Stelle den PR danach auf Review.
 ```
+
+## Fall 7 – Risiken und Abgabestand vorbereiten, Block 7
+
+| Feld | Inhalt |
+| --- | --- |
+| **Aufgabe/Ziel** | Den lokalen Abgabestand prüfen und die Risikoanalyse sowie die Abschlusspräsentation vorbereiten. |
+| **Werkzeug/Modell und Prompt oder Skill** | Codex, genaue Modellkennung der Sitzung nicht ausgewiesen. [Arbeitsauftrag](#prompt-zu-fall-7), Skills für Präsentationen und PDF. |
+| **Ergebnis** | Risikoanalyse mit Matrix und Quality Gates, ein Migrations- und Rollback-Probelauf mit Testdaten sowie eine aktualisierte PDF-Fassung der bereits gehaltenen Präsentation. |
+| **Kritische Bewertung** | Der Probelauf mit beiden JARs belegt den Ablauf an einem kontrollierten Datenbestand. Die Bewertung gilt für den geprüften Commit. Merge und Freigabe hängen vom tatsächlichen Stand auf `main` ab. |
+| **Entscheidung** | Den Probelauf als Nachweis für Testdaten verwenden und die Freigabe unter der Bedingung empfehlen, vor der Migration eigener Daten den vollständigen Datenordner zu sichern. Das Team prüft die Entscheidung im Block-7-PR. |
+
+### Prompt zu Fall 7
+
+```text
+Arbeite die lokal machbaren Punkte der ROADMAP für Block 7 ab. Committe nichts und berichte, was du erledigt hast. Die bisherige Präsentation liegt in docs/presentation/.
+```
