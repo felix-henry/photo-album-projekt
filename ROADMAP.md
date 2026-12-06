@@ -498,13 +498,13 @@ Die Listen ab Block 2 sind Arbeitslisten. Ein vorhandener Entwurf erfüllt einen
 
 #### 2. Abschlusspräsentation
 
-> **Dateien:** [Vortragsfassung (PPTX)](docs/presentation/Photo%20Album%20%E2%80%93%20Commitment%20Issues.pptx). Die aktualisierte Abgabe-PDF folgt im [Präsentationsordner](docs/presentation/).
+> **Dateien:** [Vortragsfassung (PPTX)](docs/presentation/Photo%20Album%20%E2%80%93%20Commitment%20Issues.pptx). [Abgabefassung (PDF)](docs/presentation/Abschlusspr%C3%A4sentation.pdf).
 
 - **Präsentationsformat.** Vorgesehen waren zehn Minuten Vortrag, fünf Minuten Diskussion, höchstens acht Folien, eine Demo von höchstens 90 Sekunden und ein substanzieller Beitrag aller. Der Vortrag ging etwas über die zehn Minuten hinaus. Das Team zeigte ausführlich, wie es mit dem Kanban-Board und GitHub zusammenarbeitet. ([PB §16.2](docs/task_description/Projektbeschreibung_Photo_Album.md#162-präsentation--diskussion---100-punkte))
 - [x] **Die sechs Leitfragen beantworten und eine Entscheidung mit einem Diagramm erklären:** Anforderungsentwicklung, wichtige Architekturentscheidung und ihr Grund, hergeleiteten Testfall, CR-Auswirkungen, KI-Einsatz samt verworfenem Vorschlag sowie die heutige Release-Entscheidung behandeln. ([PB §16.2](docs/task_description/Projektbeschreibung_Photo_Album.md#162-präsentation--diskussion---100-punkte))
 - [x] **Fragen zum Gesamtprojekt beantworten.** In der Fragerunde nach dem Vortrag trugen alle fünf Teammitglieder zu den Antworten bei. ([PB §16.2](docs/task_description/Projektbeschreibung_Photo_Album.md#162-präsentation--diskussion---100-punkte))
 - [x] **Präsentation halten.** Das Team hat die ursprüngliche Fassung in der letzten Vorlesungsstunde vorgetragen. Der Vortrag wurde bewertet. Ana machte sich dazu Notizen. ([PB §16.2](docs/task_description/Projektbeschreibung_Photo_Album.md#162-präsentation--diskussion---100-punkte))
-- [ ] **Aktualisierte Präsentation als PDF versionieren.** Die Abgabefassung präzisiert den Projektstand und wird unter [docs/presentation/](docs/presentation/) versioniert. ([PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe))
+- [x] **Aktualisierte Präsentation als PDF versionieren.** Die Abgabefassung präzisiert den Projektstand und wird unter [docs/presentation/](docs/presentation/) versioniert. ([PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe))
 
 #### 3. Repository für die finale Abgabe vorbereiten
 
