@@ -178,9 +178,9 @@ Bei jeder Ablehnung bleiben Album und App-Kopien unverändert (NFA-01). Über 20
 
 ### 4.1 Unit-Tests für Domäne und Use Cases
 
-Domäne und Use Cases haben 203 Unit-Tests (69 in `domain`, 134 in `application`; Stand `v1.1.0` nach dem Review, in Block 5 waren es 164). Sie laufen gegen Fakes, ohne Oberfläche, ohne echte Dateien und mit fester Uhr statt Wartezeit (NFA-05). Jeder Fehlerfalltest prüft neben der Meldung auch, dass Album, Papierkorb und App-Kopien unverändert bleiben (NFA-01, AK-N01.1).
+Im Abgabestand laufen 212 Unit-Tests für Domäne und Use Cases (74 in `domain`, 138 in `application`). Im Release `v1.1.0` waren es 203. Die Tests laufen ohne Oberfläche und echte Dateien. Wo die Zeit eine Rolle spielt, verwenden sie eine feste Uhr (NFA-05). Die Fehlerfalltests prüfen den erwarteten Zustand nach der Aktion (NFA-01, AK-N01.1).
 
-Die folgenden Tests decken die fünf Regelgruppen aus NFA-05 ab und sind mit `@Tag` als Normal-, Fehler- oder Grenzfall gekennzeichnet. Dazu kommen die acht Lab-Tests aus Abschnitt 3.
+Die Tabelle zeigt Beispiele aus den fünf ursprünglichen Regelgruppen. Die Tests für Tags und Mehrfachzuordnung stehen beim Change Request in Abschnitt 4.4. Abschnitt 3 beschreibt das Test Design Lab.
 
 | Regelgruppe | Testmethode | Fall | Geprüfter Zustand |
 | --- | --- | --- | --- |
@@ -227,7 +227,13 @@ Das Refactoring (`AlbumLookup`, `Album.findPhoto`, [docs/REFACTORING.md](docs/RE
 
 Die Migration von `v1.0.0` prüfen `PhotoCatalogTest.migratesAlbumFileOfVersionOne` und `PhotoCatalogTest.readsTrashFileOfVersionOne` mit Dateien im alten Format (Risiko [R-01](RISK_ANALYSIS.md#risiken-und-maßnahmen)).
 
-**Migrations- und Rollback-Probelauf (Block 7, 03.12.2026).** Unter JDK 21 erzeugten die Dateiadapter aus dem JAR des Tags [`v1.0.0`](https://github.com/felix-henry/photo-album-projekt/tree/v1.0.0) zwei Alben und eine Papierkorbkachel mit Testbildern. Auf einer Kopie las der Kandidat `v1.1.0` (`ad44f95`) den Altbestand, änderte einen Fototitel und speicherte Alben und Papierkorb im neuen Format. In einem neuen Prozess waren Titel, Beschreibungen, Verweise und Bilddateien lesbar. Bytegleiche Altfotos behielten ihre getrennten IDs und Texte. Nach Rückkopieren des vollständigen Backups las `v1.0.0` den ursprünglichen Stand erneut erfolgreich. Der Kandidat enthält denselben Anwendungscode wie der Release-Tag. Am 06.12.2026 war die Wiederholung mit der JAR aus Block 7 ebenfalls erfolgreich. Geprüft wurden die Dateiadapter mit Testdaten.
+#### Migrations- und Rollback-Probelauf (Block 7)
+
+Der Probelauf vom 03.12.2026 mit dem Release-Kandidaten `ad44f95` wurde am 06.12.2026 mit dem JAR aus Block 7 wiederholt. Beide Läufe verwendeten JDK 21 und die Dateiadapter der jeweiligen Version.
+
+1. **Ausgangsbestand sichern.** Mit [`v1.0.0`](https://github.com/felix-henry/photo-album-projekt/tree/v1.0.0) in einem leeren Testordner die Alben „Sommer“, „Favoriten“ und „Archiv“ anlegen. Dieselbe PNG-Datei in alle drei Alben importieren und pro Foto unterschiedliche Titel und Beschreibungen speichern. „Archiv“ als Albumkachel in den Papierkorb verschieben. Danach den gesamten Datenordner sichern.
+2. **Kopie migrieren.** Eine Kopie der Sicherung mit dem JAR aus Block 7 öffnen. Den Titel in „Sommer“ ändern. Beide aktiven Alben über den Album-Dateiadapter und den Papierkorb über den Papierkorb-Dateiadapter speichern. Die Adapter schreiben dabei das neue Format. Beim erneuten Laden sind beide Alben, die Kachel, der geänderte Titel, die übrigen Texte und alle drei Bildkopien vorhanden. Bytegleiche Altfotos behalten ihre getrennten IDs.
+3. **Rollback prüfen.** Die unveränderte Sicherung in einen separaten Testordner kopieren und mit `v1.0.0` erneut laden. Beide Alben, die Kachel und alle ursprünglichen Titel, Beschreibungen und Bilder sind lesbar. Die zwei Albumdateien, `trash.json` und die drei Bildkopien stimmen per SHA-256 mit der Sicherung überein.
 
 ## 5. Systemtests und Usability
 
@@ -373,16 +379,16 @@ NFA-03 ist auf allen fünf Laptops erfüllt. Der langsamste Wert liegt bei 327 m
 
 ## 8. Coverage mit JaCoCo
 
-JaCoCo läuft bei jedem `./mvnw verify` mit. Der Report liegt danach unter `target/site/jacoco/index.html`; die CI lädt ihn als Artefakt `jacoco-report` hoch. Stand `block-6` nach CR-1 und Review mit 283 Tests (ohne die Performance-Messung). In Klammern der Wert aus Block 5 mit 231 Tests, wo er sich geändert hat:
+JaCoCo läuft bei `./mvnw verify` mit. Der Bericht liegt unter `target/site/jacoco/index.html` und in der CI als Artefakt `jacoco-report`. Die Tabelle zeigt den Abgabestand mit 293 Tests ohne Performance-Messung, auf ganze Prozent gerundet. In Klammern stehen abweichende Werte aus Block 5 mit 231 Tests.
 
 | Schicht | Anweisungen | Zweige | Zeilen |
 | --- | ---: | ---: | ---: |
 | `domain` | 98 % (96 %) | 100 % (92 %) | 100 % (98 %) |
-| `application` | 97 % (96 %) | 91 % | 97 % (96 %) |
+| `application` | 97 % (96 %) | 92 % (91 %) | 97 % (96 %) |
 | `infrastructure` | 92 % (91 %) | 81 % (76 %) | 91 % (90 %) |
 | `ui` | 8 % (9 %) | 10 % (11 %) | 8 % (9 %) |
 | `Main` | 0 % | – | 0 % |
-| gesamt | 59 % (57 %) | 62 % (59 %) | 64 % (62 %) |
+| gesamt | 60 % (57 %) | 64 % (59 %) | 64 % (62 %) |
 
 **Interpretation je Schicht.** Domäne und Use Cases tragen alle Geschäftsregeln und sind fast vollständig abgedeckt, wie NFA-05 es verlangt. Die in Block 5 fehlenden Zweige der Domäne waren Abwehrprüfungen; seit Block 6 sind sie getestet (Abschnitt 8.1). In der Infrastruktur fehlen Zweige beim Lesen beschädigter Dateien: Die Prüfung auf fehlende Felder in `TrashEntryFile` ist nur für einen Teil der Felder getestet. Die Oberfläche ist kaum abgedeckt, weil ihre Fenster einen Bildschirm brauchen, den die CI nicht hat; mit Tags und Filter in `AlbumWindow` ist ihr Anteil weiter leicht gesunken. Die Logik dafür liegt deshalb in `EditPhotoTagsUseCase` und `OpenAlbumUseCase` und ist dort getestet. Abgedeckt sind dort nur `ImageBuffer`, `ImageDecoder` und Startordner und Filter in `PhotoFileChooser`; die Fenster prüfen die Systemtests in Abschnitt 5.1. Die Coverage zeigt nur, welcher Code bei den Tests lief, nicht, ob die Assertions das richtige Verhalten prüfen. Deshalb sind die Tests den AK zugeordnet (Abschnitt 2), und die Fehlerfalltests prüfen den Zustand.
 
@@ -394,7 +400,7 @@ JaCoCo läuft bei jedem `./mvnw verify` mit. Der Report liegt danach unter `targ
 | `ui.TrashWindow` | 0 % (0 von 28) | Swing-Fenster, nur im Systemtest geprüft |
 | `ui.AlbumOverviewWindow` | 0 % (0 von 26) | Swing-Fenster, nur im Systemtest geprüft |
 
-Außerhalb der Oberfläche sind es `infrastructure.TrashEntryFile` (67 %, 8 von 12; in Block 5 60 %, 6 von 10), `infrastructure.FileTrashRepository` (70 %, 7 von 10) und `application.CreateAlbumUseCase` (75 %, 3 von 4). Diese Klassen sind Kandidaten für Regressionstests in Block 6.
+Außerhalb der Oberfläche sind es `infrastructure.TrashEntryFile` (67 %, 8 von 12; in Block 5 60 %, 6 von 10), `infrastructure.FileTrashRepository` (70 %, 7 von 10) und `application.CreateAlbumUseCase` (75 %, 3 von 4). Diese Klassen zeigen, wo auch im Abgabestand Zweige ungetestet bleiben.
 
 ### 8.1 Teilweise abgedeckte Domänenzeilen (Block 6)
 
@@ -406,7 +412,7 @@ Der Report von Block 5 zeigte in der Domäne drei Zeilen mit nur teilweise durch
 | `Photo`, Z. 27 | `contentHash.isBlank()` | leerer Inhaltshash | Programmierfehler oder beschädigte Albumdatei | `PhotoTest.rejectsBlankContentHash` |
 | `TrashEntry`, Z. 35 | `!album && photos.size() != 1` | Einzelfoto-Eintrag mit mehr als einem Foto | beschädigte `trash.json` beim Laden über `TrashEntry.restore` | `TrashEntryTest.rejectsRestoredSinglePhotoEntryWithTwoPhotos` |
 
-Die Tests prüfen jeweils, dass die Ausnahme fliegt; der Test zu `AlbumLibrary` prüft zusätzlich, dass Name und Bibliothek unverändert bleiben. Danach liegt die Domäne bei 100 % der Zweige und Zeilen. Gelb bleiben zwei Zeilen in `Trash.take` (Z. 55) und `Trash.remove` (Z. 77), die übrigen 2 % der Anweisungen: Die Fehlermeldung für eine unbekannte Eintrags-ID steht in einem Lambda für `Optional.orElseThrow`, das nie ausgeführt wird. JaCoCo zählt das als fehlende Anweisungen, nicht als Zweig. Die Use Cases suchen den Eintrag vorher mit `Trash.find` und melden eine unbekannte ID selbst, daher ist der Fall über die Oberfläche nicht erreichbar. 100 % Zweige heißen nicht, dass die Domäne fehlerfrei ist: Die drei Tests belegen nur, dass die Abwehr anschlägt, nicht dass jede beschädigte Datei erkannt wird.
+Die Tests prüfen jeweils, dass die Ausnahme fliegt; der Test zu `AlbumLibrary` prüft zusätzlich, dass Name und Bibliothek unverändert bleiben. Nach diesen Tests lag die Domäne in Block 6 bei 100 % der Zweige und Zeilen. Gelb blieben zwei Zeilen in `Trash.take` (Z. 55) und `Trash.remove` (Z. 77), die übrigen 2 % der Anweisungen: Die Fehlermeldung für eine unbekannte Eintrags-ID steht in einem Lambda für `Optional.orElseThrow`, das nie ausgeführt wird. JaCoCo zählt das als fehlende Anweisungen, nicht als Zweig. Die Use Cases suchen den Eintrag vorher mit `Trash.find` und melden eine unbekannte ID selbst, daher ist der Fall über die Oberfläche nicht erreichbar. 100 % Zweige heißen nicht, dass die Domäne fehlerfrei ist: Die drei Tests belegen nur, dass die Abwehr anschlägt, nicht dass jede beschädigte Datei erkannt wird.
 
 ## 9. Evaluation Set für die KI-Funktion
 
