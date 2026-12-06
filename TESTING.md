@@ -48,7 +48,7 @@ Jeder automatisierte Test mit AK-Bezug nennt seine AK-ID am Anfang von `@Display
 | AK-03.5 | Szenario aus dem AK | `RenameAlbumUseCaseTest.reportsSaveFailureAndKeepsOldName` |
 | AK-04.1 | Szenario aus dem AK | `DeleteAlbumUseCaseTest.movesAlbumAsTile`<br>`TrashTest.movesAlbumAsTile` |
 | AK-04.2 | Szenario aus dem AK | `DeleteAlbumUseCaseTest.rollsBackTrashWhenDeletingFails` |
-| AK-04.3 | Szenario aus dem AK | `RestoreTrashEntryUseCaseTest.restoresTileAsAlbum`<br>`PersistenceIntegrationTest.deletedAlbumIsRestoredAfterRestart` |
+| AK-04.3 | Szenario aus dem AK | `RestoreTrashEntryUseCaseTest.restoresTileAsAlbum`<br>`RestoreTrashEntryUseCaseTest.restoresLegacyNameButRejectsItAsNewInput`<br>`PersistenceIntegrationTest.deletedAlbumIsRestoredAfterRestart` |
 | AK-04.4 | Szenario aus dem AK | `RestoreTrashEntryUseCaseTest.restoresFullTileIntoNewAlbum` |
 | AK-04.5 | Szenario aus dem AK | `RestoreTrashEntryUseCaseTest.removesCreatedAlbumWhenTrashSaveFails` |
 | AK-04.6 | Szenario aus dem AK | `RestoreTrashEntryUseCaseTest.reportsNameConflictForTile` |
@@ -123,7 +123,7 @@ Gewählt sind die Namensregel für Alben (A-02 mit der Zeichenzählung nach A-04
 
 ### 3.1 Verfahren 1: Äquivalenzklassen und Grenzwerte für den Albumnamen
 
-Regel A-02: Nach dem Entfernen äußerer Leerzeichen sind 1 bis 50 Zeichen erlaubt. Ein neu eingegebener Name enthält mindestens ein sichtbares Zeichen. Die Namen aktiver Alben sind unabhängig von Groß- und Kleinschreibung eindeutig. Ein Emoji zählt als ein Zeichen (A-04).
+Regel A-02: Nach dem Entfernen äußerer Leerzeichen sind 1 bis 50 Zeichen erlaubt. Ein neu eingegebener Name enthält mindestens ein Zeichen außerhalb von Leerraum, Steuer- und Formatzeichen. Die Namen aktiver Alben sind unabhängig von Groß- und Kleinschreibung eindeutig. Ein Emoji zählt als ein Zeichen (A-04).
 
 | Klasse | Typ | Beschreibung | Repräsentant | Erwartetes Verhalten | Testmethode |
 | --- | --- | --- | --- | --- | --- |
@@ -132,7 +132,7 @@ Regel A-02: Nach dem Entfernen äußerer Leerzeichen sind 1 bis 50 Zeichen erlau
 | ÄK3 | ungültig | nur Leerraum: Leerzeichen, Tabulator, Zeilenumbruch | „\t\n \t“ | wie ÄK2 | `AlbumNameLabTest.rejectsNameOfTabsAndLineBreaks`, `AlbumTest.rejectsBlankName` |
 | ÄK4 | ungültig | mehr als 50 Zeichen | 51 × „👨‍👩‍👧“ | „Der Albumname darf höchstens 50 Zeichen lang sein.“, kein Album gespeichert | `AlbumNameLabTest.rejectsFiftyOneComposedEmoji`, `AlbumTest.rejectsFiftyOneCharacters` |
 | ÄK5 | ungültig | Name eines aktiven Albums in anderer Groß- und Kleinschreibung, auch bei Umlauten | „äPFEL UND öL“ neben „Äpfel und Öl“ | „Dieser Albumname ist bereits vergeben.“, Alben unverändert | `AlbumNameLabTest.rejectsNameDifferingOnlyInUmlautCase`, `CreateAlbumUseCaseTest.rejectsTakenName` |
-| ÄK6 | ungültig | neu eingegebener Name nur aus Leerraum, Steuer- oder Formatzeichen, etwa geschütztes Leerzeichen (U+00A0) und Nullbreite-Leerzeichen (U+200B) | U+00A0 oder U+200B | wie ÄK2 | `AlbumNameLabTest.rejectsInvisibleAlbumName`, `AlbumLibraryTest.rejectsBlankNameAndKeepsOldName` |
+| ÄK6 | ungültig | neu eingegebener Name nur aus Leerraum, Steuer- oder Formatzeichen, etwa geschütztes Leerzeichen (U+00A0) und Nullbreite-Leerzeichen (U+200B) | U+00A0, U+0001 oder U+200B | wie ÄK2 | `AlbumNameLabTest.rejectsInvisibleAlbumName`, `AlbumLibraryTest.rejectsBlankNameAndKeepsOldName` |
 | ÄK7 | bekannte Einschränkung | Unicode-Varianten außerhalb des bisherigen Vergleichs | „Café“ mit zusammengesetztem oder zerlegtem `é`, „Straße“ und „STRASSE“ | Die Varianten können weiterhin als unterschiedliche Namen gespeichert werden. | [#45](https://github.com/felix-henry/photo-album-projekt/issues/45) |
 
 Der Wert `null` ist keine Klasse für Nutzereingaben: Bricht der Nutzer den Dialog ab, ruft die Oberfläche den Use Case nicht auf (AK-01.2, Systemtest).
@@ -225,9 +225,9 @@ Das Refactoring (`AlbumLookup`, `Album.findPhoto`, [docs/REFACTORING.md](docs/RE
 | Im Review ergänzt (02.12.2026) | 11 Tests: zwei Kacheln mit demselben Foto, einmal endgültig gelöscht und einmal abgelaufen, mit Fakes (`SharedPhotoUseCaseTest`) und mit echten Dateiadaptern nach einem Neustart (`PersistenceIntegrationTest.otherTileStaysRestorableAfterDeletingTile`, `…AfterTileExpires`); Speicherfehler beim Ändern von Texten (`PhotoCatalogTest.failedTextChangeLeavesTitleUnchanged`, `textChangeDoesNotRewriteAlbumFile`); die Rückfallwege bei nicht lesbaren anderen Alben (`SharedPhotoUseCaseTest.createsOwnCopyWhenOtherAlbumsAreUnreadable`, `fallsBackToTrashAndStartupCleanupRemovesEntry`); „Album nicht lesbar“ in `DeleteAlbumUseCaseTest` und `RemovePhotoUseCaseTest`; ein Test zum damals akzeptierten unsichtbaren Tag (`PhotoTagTest.checksTagLength`, in Block 7 für #45 angepasst). Die fünf Tests zu den beiden Fehlern schlagen ohne die Korrekturen an. |
 | Neu | 38 Tests für CR-1: `PhotoTagTest`, `EditPhotoTagsUseCaseTest`, `SharedPhotoUseCaseTest`, `PhotoCatalogTest` (Fotoverzeichnis und Migration von `v1.0.0`) und `PersistenceIntegrationTest.sharedPhotoSurvivesRemovalFromOneAlbum`. Vorher kamen in Block 6 die drei Domänentests aus Abschnitt 8.1 hinzu. |
 
-Die Migration von `v1.0.0` prüfen `PhotoCatalogTest.migratesAlbumFileOfVersionOne` und `PhotoCatalogTest.readsTrashFileOfVersionOne` mit Dateien im alten Format (Risiko R-1).
+Die Migration von `v1.0.0` prüfen `PhotoCatalogTest.migratesAlbumFileOfVersionOne` und `PhotoCatalogTest.readsTrashFileOfVersionOne` mit Dateien im alten Format (Risiko [R-01](RISK_ANALYSIS.md#risiken-und-maßnahmen)).
 
-**Migrations- und Rollback-Probelauf (Block 7, 03.12.2026).** Unter JDK 21 erzeugten die Dateiadapter aus dem JAR des Tags [`v1.0.0`](https://github.com/felix-henry/photo-album-projekt/tree/v1.0.0) zwei Alben und eine Papierkorbkachel mit Testbildern. Auf einer Kopie las der Kandidat `v1.1.0` (`ad44f95`) den Altbestand, änderte einen Fototitel und speicherte Alben und Papierkorb im neuen Format. In einem neuen Prozess waren Titel, Beschreibungen, Verweise und Bilddateien lesbar. Bytegleiche Altfotos behielten ihre getrennten IDs und Texte. Nach Rückkopieren des vollständigen Backups las `v1.0.0` den ursprünglichen Stand erneut erfolgreich. Der Probelauf verwendete Testdaten und prüfte die Dateiadapter beider JARs.
+**Migrations- und Rollback-Probelauf (Block 7, 03.12.2026).** Unter JDK 21 erzeugten die Dateiadapter aus dem JAR des Tags [`v1.0.0`](https://github.com/felix-henry/photo-album-projekt/tree/v1.0.0) zwei Alben und eine Papierkorbkachel mit Testbildern. Auf einer Kopie las der Kandidat `v1.1.0` (`ad44f95`) den Altbestand, änderte einen Fototitel und speicherte Alben und Papierkorb im neuen Format. In einem neuen Prozess waren Titel, Beschreibungen, Verweise und Bilddateien lesbar. Bytegleiche Altfotos behielten ihre getrennten IDs und Texte. Nach Rückkopieren des vollständigen Backups las `v1.0.0` den ursprünglichen Stand erneut erfolgreich. Der Kandidat enthält denselben Anwendungscode wie der Release-Tag. Am 06.12.2026 war die Wiederholung mit der JAR aus Block 7 ebenfalls erfolgreich. Geprüft wurden die Dateiadapter mit Testdaten.
 
 ## 5. Systemtests und Usability
 

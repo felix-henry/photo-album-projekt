@@ -504,7 +504,7 @@ Die Listen ab Block 2 sind Arbeitslisten. Ein vorhandener Entwurf erfüllt einen
 - [x] **Die sechs Leitfragen beantworten und eine Entscheidung mit einem Diagramm erklären:** Anforderungsentwicklung, wichtige Architekturentscheidung und ihr Grund, hergeleiteten Testfall, CR-Auswirkungen, KI-Einsatz samt verworfenem Vorschlag sowie die heutige Release-Entscheidung behandeln. ([PB §16.2](docs/task_description/Projektbeschreibung_Photo_Album.md#162-präsentation--diskussion---100-punkte))
 - [x] **Fragen zum Gesamtprojekt beantworten.** In der Fragerunde nach dem Vortrag trugen alle fünf Teammitglieder zu den Antworten bei. ([PB §16.2](docs/task_description/Projektbeschreibung_Photo_Album.md#162-präsentation--diskussion---100-punkte))
 - [x] **Präsentation halten.** Das Team hat die ursprüngliche Fassung in der letzten Vorlesungsstunde vorgetragen. Der Vortrag wurde bewertet. Ana machte sich dazu Notizen. ([PB §16.2](docs/task_description/Projektbeschreibung_Photo_Album.md#162-präsentation--diskussion---100-punkte))
-- [x] **Aktualisierte Präsentation als PDF versionieren.** Die Abgabefassung präzisiert den Projektstand und wird unter [docs/presentation/](docs/presentation/) versioniert. ([PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe))
+- [x] **Aktualisierte Präsentation als PDF versionieren.** Die versionierte [Abgabefassung](docs/presentation/Abschlusspr%C3%A4sentation.pdf) präzisiert den Projektstand. ([PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe))
 
 #### 3. Repository für die finale Abgabe vorbereiten
 
@@ -516,9 +516,9 @@ Die Listen ab Block 2 sind Arbeitslisten. Ein vorhandener Entwurf erfüllt einen
 
 - [x] **Alle geforderten Fachdokumente bereitstellen:** [REQUIREMENTS.md](REQUIREMENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) mit [docs/adr/](docs/adr/) und [docs/design/](docs/design/), [TESTING.md](TESTING.md), [CHANGE_REQUEST.md](CHANGE_REQUEST.md), [docs/REFACTORING.md](docs/REFACTORING.md), [AI_USAGE.md](AI_USAGE.md) und [RISK_ANALYSIS.md](RISK_ANALYSIS.md) im Repository bereitstellen. ([PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe))
 
-> **Dateien:** Quellcode-/Testdateien · Build-Konfiguration und Wrapper · CI-Konfiguration · gemeinsame `AGENTS.md` · [CHANGELOG.md](CHANGELOG.md) · verwendete KI-Konfigurationen.
+> **Dateien:** Quellcode-/Testdateien · Build-Konfiguration und Wrapper · CI-Konfiguration · gemeinsame `AGENTS.md` · [CHANGELOG.md](CHANGELOG.md) · [AI_USAGE.md](AI_USAGE.md).
 
-- [x] **Quellcode, Tests und Konfigurationen versionieren:** Quellcode und Tests, Build-Konfiguration mit Wrapper, CI-Konfiguration, `AGENTS.md` und [CHANGELOG.md](CHANGELOG.md) sowie verwendete Prompts, Skills und Modellkonfigurationen im Repository bereitstellen. ([PB §9](docs/task_description/Projektbeschreibung_Photo_Album.md#9-implementierung-git-und-ci-block-4); [PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe))
+- [x] **Quellcode, Tests und Konfigurationen versionieren:** Quellcode und Tests, Build-Konfiguration mit Wrapper, CI-Konfiguration, `AGENTS.md` und [CHANGELOG.md](CHANGELOG.md) bereitstellen. Die verwendeten Arbeitsaufträge, Skills und bekannten Modellkennungen sind in [AI_USAGE.md](AI_USAGE.md) dokumentiert. ([PB §9](docs/task_description/Projektbeschreibung_Photo_Album.md#9-implementierung-git-und-ci-block-4); [PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe))
 
 > **Dateien:** [AI_USAGE.md](AI_USAGE.md) · gegebenenfalls separat verwendete Prompt-/Skill-Dateien.
 
@@ -537,9 +537,9 @@ Die Listen ab Block 2 sind Arbeitslisten. Ein vorhandener Entwurf erfüllt einen
 
 ##### Abschlussreview im Block-7-PR
 
-Alle fünf prüfen vor dem Merge die Ergebnisse von Block 7 und den vollständigen Abgabestand aus den Blöcken 1–7. Jede Person hält Datum und Ergebnis im PR fest. Der PR-Autor dokumentiert seine Selbstprüfung als Kommentar, die vier anderen geben die formalen Freigaben. Der [Review-Leitfaden](docs/review/BLOCK_REVIEW_GUIDE.md) gilt auch hier.
+Alle fünf prüfen vor dem Merge die Ergebnisse von Block 7 und den vollständigen Abgabestand aus den Blöcken 1–7. Jede Person hält Datum und Ergebnis im PR fest. Der PR-Autor dokumentiert seine Selbstprüfung als Kommentar. Die vier anderen erteilen die formalen Freigaben. Der [Review-Leitfaden](docs/review/BLOCK_REVIEW_GUIDE.md) gilt auch hier.
 
-- [ ] **Vollständigkeit der Abgabe prüfen:** Funktionen, Fachdokumente, Nachweise, Präsentations-PDF und Versionen mit Projektbeschreibung und Roadmap abgleichen. Offene Aufgaben am tatsächlichen Stand prüfen. ([PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe), [PB §18](docs/task_description/Projektbeschreibung_Photo_Album.md#18-checkliste-abgabe))
+- [ ] **Vollständigkeit der Abgabe prüfen:** Funktionen, Fachdokumente, Nachweise, Präsentations-PDF und Versionen mit Projektbeschreibung und Roadmap abgleichen. Jeden Arbeitsschritt mit dem belegten Ergebnis abgleichen. ([PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe), [PB §18](docs/task_description/Projektbeschreibung_Photo_Album.md#18-checkliste-abgabe))
 - [ ] **Konsistenz und Qualität des Gesamtprojekts prüfen:** Anforderungen, Architektur, Quellcode, Tests und Change Request auf Übereinstimmung prüfen. Kohäsion, Modularisierung, Verständlichkeit, Wartbarkeit und Codekonventionen berücksichtigen. Bekannte Einschränkungen in der [Risikoanalyse](RISK_ANALYSIS.md) festhalten. ([PB §16.1](docs/task_description/Projektbeschreibung_Photo_Album.md#161-projektartefakte--software---100-punkte), [PB §17](docs/task_description/Projektbeschreibung_Photo_Album.md#17-was-eine-sehr-gute-leistung-auszeichnet))
 - [ ] **Befunde vor dem Merge klären:** Nötige Korrekturen im selben PR einarbeiten und die betroffenen Punkte erneut prüfen. Verbleibende Befunde mit Begründung im passenden Issue dokumentieren.
   - Alex prüft im [Block-7-PR #49](https://github.com/felix-henry/photo-album-projekt/pull/49) die Korrektur für rein unsichtbare Albumnamen und Tags (ÄK6) sowie die Dokumentation der verbleibenden Unicode-Einschränkung (ÄK7). Wenn beides passt, schließt er [Issue #45](https://github.com/felix-henry/photo-album-projekt/issues/45) nach dem Merge.

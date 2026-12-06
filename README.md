@@ -40,11 +40,13 @@ Die Anwendung bietet:
 - Ein Foto in mehreren Alben: Dieselbe Bilddatei in einem weiteren Album hinzufügen verknüpft das vorhandene Foto, die Datei liegt nur einmal vor (seit `v1.1.0`).
 - Fotos mit bis zu fünf Tags versehen und ein Album nach einem Tag filtern (seit `v1.1.0`).
 - Einen Papierkorb: Gelöschte Alben und entfernte Fotos lassen sich 30 Tage lang wiederherstellen oder vorher endgültig löschen.
-- Ungültige Eingaben und definierte Fehlerfälle mit verständlichen fachlichen Fehlermeldungen behandeln. Bei abgewiesenen Operationen bleibt der Zustand unverändert.
+- Ungültige Eingaben mit verständlicher Meldung ablehnen. Beim endgültigen Löschen meldet die App auch Teilerfolge.
 
 Die Anforderungen, Auftraggeberentscheidungen und Teamannahmen stehen in [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Build, Tests und Start
+
+Projektversion: `1.1.0`. Die Versionshistorie steht im [Changelog](CHANGELOG.md).
 
 **Voraussetzung:** ein JDK 21. Maven muss nicht installiert sein, der Maven-Wrapper im Repository lädt Maven 3.10.2 beim ersten Aufruf selbst. Welches JDK der Wrapper verwendet, zeigt:
 
@@ -87,6 +89,13 @@ Für Änderungen ist folgender Ablauf vorgegeben:
 Das Repository ist öffentlich. Änderungen an `main` erfordern einen Pull Request mit Freigaben (Approvals) durch die vier anderen Teammitglieder. Commit-Nachrichten sollen konventionell aufgebaut sein und auf eine Anforderungs- oder Issue-ID verweisen. KI-unterstützte Pull Requests erhalten das Label `ai-assisted`.
 
 Gemeinsame Regeln für Coding Agents wie Claude Code stehen in [AGENTS.md](AGENTS.md).
+
+## 🔒 Secrets
+
+- Zugangsdaten, Tokens, Passwörter und private Schlüssel gehören nicht ins Repository, auch nicht in alte Commits oder Logs. Die Anwendung selbst braucht keine Zugangsdaten.
+- Braucht die CI künftig ein Secret, wird es als GitHub Secret unter *Settings → Secrets and variables → Actions* hinterlegt und im Workflow über `${{ secrets.NAME }}` gelesen.
+- Lokale Dateien mit persönlichen Einstellungen oder Zugangsdaten stehen in der [.gitignore](.gitignore), etwa die persönliche `CLAUDE.md`.
+- Gelangt doch ein Secret ins Repository, wird es sofort ungültig gemacht und erneuert. Löschen allein reicht nicht, weil es in der Git-Historie bleibt.
 
 ## 🗺️ Projektplanung
 
@@ -140,6 +149,7 @@ Versionierte Dateien und Ordner; Unterrichtsfolien und Projektbeschreibung sind 
     ├── <a href="docs/lecture_slides/">lecture_slides/</a>
     │   └── ...
     ├── <a href="docs/presentation/">presentation/</a>
+    │   ├── <a href="docs/presentation/Abschlusspr%C3%A4sentation.pdf">Abschlusspräsentation.pdf</a>
     │   └── <a href="docs/presentation/Photo%20Album%20%E2%80%93%20Commitment%20Issues.pptx">Photo Album – Commitment Issues.pptx</a>
     ├── <a href="docs/prototype/">prototype/</a>
     │   └── <a href="docs/prototype/index.html">index.html</a>
@@ -164,10 +174,3 @@ Versionierte Dateien und Ordner; Unterrichtsfolien und Projektbeschreibung sind 
 | Versionsverwaltung | Git, gemeinsames Repository und geschützter `main`-Branch |
 | CI | GitHub Actions mit Temurin JDK 21 bei jedem Push auf `main` und jedem Pull Request; die Prüfung `build` ist für `main` Pflicht |
 | Abhängigkeitsupdates | GitHub Dependabot, wöchentlich für Maven und GitHub Actions |
-
-## 🔒 Secrets
-
-- Zugangsdaten, Tokens, Passwörter und private Schlüssel gehören nicht ins Repository, auch nicht in alte Commits oder Logs. Die Anwendung selbst braucht keine Zugangsdaten.
-- Braucht die CI künftig ein Secret, wird es als GitHub Secret unter *Settings → Secrets and variables → Actions* hinterlegt und im Workflow über `${{ secrets.NAME }}` gelesen.
-- Lokale Dateien mit persönlichen Einstellungen oder Zugangsdaten stehen in der [.gitignore](.gitignore), etwa die persönliche `CLAUDE.md`.
-- Gelangt doch ein Secret ins Repository, wird es sofort ungültig gemacht und erneuert. Löschen allein reicht nicht, weil es in der Git-Historie bleibt.

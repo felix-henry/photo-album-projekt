@@ -54,9 +54,9 @@ class AlbumNameLabTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"\u00A0", "\u200B", "\u00A0 \u200B"})
+    @ValueSource(strings = {"\u00A0", "\u0001", "\u200B"})
     @Tag("fehlerfall")
-    @DisplayName("AK-01.3: Ein Name nur aus Leerraum und Formatzeichen wird abgelehnt (ÄK6)")
+    @DisplayName("AK-01.3: Ein Name nur aus Leerraum, Steuer- oder Formatzeichen wird abgelehnt (ÄK6)")
     void rejectsInvisibleAlbumName(String name) {
         Result<AlbumSummary> result = useCase.execute(name);
 
