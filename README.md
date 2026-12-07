@@ -138,6 +138,8 @@ Versionierte Dateien und Ordner; Unterrichtsfolien und Projektbeschreibung sind 
 ├── <a href="mvnw">mvnw</a>
 ├── <a href="mvnw.cmd">mvnw.cmd</a>
 ├── <a href="pom.xml">pom.xml</a>
+├── <a href="eval/">eval/</a>
+│   └── <a href="eval/describe-photo/cases.md">describe-photo/cases.md</a>
 ├── <a href="src/">src/</a>
 │   └── ...
 └── <a href="docs/">docs/</a>

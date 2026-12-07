@@ -65,7 +65,7 @@ Methoden und Parameter zeigt das Klassendiagramm aus dem Entwurf. Die Abweichung
 
 Quelle: [klassendiagramm.puml](docs/design/klassendiagramm.puml)
 
-- Ein `Album` enthält 0 bis 100 Fotos. Jedes aktive `Photo` gehört genau einem Album (A-05), im Papierkorb hält es ein `TrashEntry`.
+- Ein `Album` enthält 0 bis 100 Fotos. Seit CR-1 kann dieselbe `PhotoId` in mehreren Alben und Papierkorbeinträgen vorkommen. Zur Foto-ID gehören ein Eintrag in `photos.json` und eine App-Kopie (A-05, ADR-004).
 - `AlbumLibrary` sorgt für eindeutige Namen. `Album.rename` ist paketsichtbar, damit niemand diese Prüfung umgeht.
 - `TrashEntry` kennt Löschzeitpunkt und Ursprungsalbum mit ID und Namen und berechnet Fälligkeit und Resttage. Beim Wiederherstellen prüft `Trash` nur die Frist, die übrigen Regeln prüfen wie sonst `AlbumLibrary` und `Album`. Die aktuelle Zeit kommt als Parameter `now` (Abschnitt 6).
 - `ImageHasher.hash` und die Domäne lehnen Verstöße mit einer Exception samt Grund ab. Der Use Case übersetzt sie in ein `Result` mit Erfolg oder Meldung für die UI.
@@ -73,7 +73,7 @@ Quelle: [klassendiagramm.puml](docs/design/klassendiagramm.puml)
 
 ### Abweichungen der Umsetzung vom Entwurf
 
-Das Diagramm zeigt den Entwurf aus Block 3. Beim Umsetzen in Block 4 haben sich die folgenden Punkte geändert. Die Geschäftsregeln und ihre Zuordnung zu den Klassen sind gleich geblieben.
+Das Diagramm zeigt den Entwurf aus Block 3. Die Tabelle nennt die Abweichungen aus der Umsetzung in Block 4 und aus CR-1 in Block 6.
 
 | Entwurf | Umsetzung | Grund |
 |---|---|---|
@@ -83,6 +83,7 @@ Das Diagramm zeigt den Entwurf aus Block 3. Beim Umsetzen in Block 4 haben sich 
 | `TrashEntry` hält das gelöschte `Album` oder `Photo` | `TrashEntry` hält die Fotos des Eintrags, das Ursprungsalbum mit ID und Namen und ob es eine Albumkachel ist. | Ein wiederhergestelltes Album bekommt ohnehin eine neue ID (ADR-001). Fotos, Name und ID genügen, und auch eine teilweise gelöschte Kachel (A-12) lässt sich so abbilden. |
 | `Album.removePhoto(id)`, `Trash` ohne Abfragen | `removePhoto` liefert das entfernte Foto zurück. `Trash` hat zusätzlich `find(id)` und `getEntries()`. | Das entfernte Foto wandert in den Papierkorb. Use Cases prüfen, ob ein Eintrag existiert, und die UI zeigt den Papierkorb an. |
 | Nicht im Entwurf | Weitere Hilfsklassen: `DomainException` mit `Violation`, `StorageException`, `TextLength`, `DueEntryCleanup`, `AtomicFile` und die Dateiklassen `AlbumFile`, `PhotoFile`, `TrashFile` und `TrashEntryFile` | Fehlerbehandlung (ADR-002), Zählweise nach A-04, eine gemeinsame Löschregel für Bereinigung und endgültiges Löschen, sicheres Schreiben (ADR-002) und JSON-Dateiklassen (ADR-003). |
+| `Album` enthält `Photo` als Komposition. Das Diagramm sieht je Foto höchstens ein Album vor. | Die Domäne hält weiterhin Fotoobjekte in Alben und Papierkorbeinträgen. Die Dateiadapter speichern dort Foto-IDs. `PhotoCatalog` verwaltet den gemeinsamen Eintrag in `photos.json`. Auch Titel, Beschreibung und Tags gehören zur Foto-ID. | CR-1, A-05, ADR-004. |
 
 ## 4. Sequenzdiagramm „Foto hinzufügen“
 
@@ -90,7 +91,9 @@ Das Diagramm zeigt den Entwurf aus Block 3. Beim Umsetzen in Block 4 haben sich 
 
 Quelle: [sequenz-foto-hinzufuegen.puml](docs/design/sequenz-foto-hinzufuegen.puml)
 
-Der Ablauf folgt UC-01: Erst laufen alle Prüfungen, dann werden App-Kopie und Album gespeichert. In jedem Fehlerzweig wurde noch nichts verändert (NFA-01). Die Meldungen der Fehlerzweige stimmen mit dem Klickprototyp überein. UC-01 setzt ein geöffnetes Album voraus, deshalb fehlt im Diagramm der Fall, dass `findById` kein Album liefert. Der Use Case meldet dann „Das Album wurde nicht gefunden.“ Fehler beim Speichern und das Zurücknehmen der App-Kopie (A-11) zeigt das Diagramm nicht. Sie regelt [ADR-002](docs/adr/ADR-002-fehlerbehandlung.md).
+Das Diagramm aus Block 3 zeigt, wie UC-01 ein neues Foto anlegt. Nach den Prüfungen speichert die Anwendung die App-Kopie und das Album. In jedem Fehlerzweig wurde noch nichts verändert (NFA-01). Die Meldungen der Fehlerzweige stimmen mit dem Klickprototyp überein. UC-01 setzt ein geöffnetes Album voraus, deshalb fehlt im Diagramm der Fall, dass `findById` kein Album liefert. Der Use Case meldet dann „Das Album wurde nicht gefunden.“ Fehler beim Speichern und das Zurücknehmen der App-Kopie (A-11) zeigt das Diagramm nicht. Sie regelt [ADR-002](docs/adr/ADR-002-fehlerbehandlung.md).
+
+Seit CR-1 sucht der Use Case nach der Dateiprüfung in den anderen aktiven Alben nach einem bytegleichen Foto. Bei einem Treffer verknüpft er die vorhandene Foto-ID mit dem Zielalbum und speichert das Album ohne neue App-Kopie (UC-01, FA-11, ADR-004).
 
 ## 5. Bildpuffer
 
@@ -135,13 +138,13 @@ Die Folien fragen zusätzlich nach Werkzeugen für einen Agenten „Fotos aufrä
 
 ## 9. Schwächen und offene Punkte
 
-- Scheitern ein Speichern und danach auch das Zurücknehmen, bereinigt die App den Zustand erst beim nächsten Start. Liegt dieselbe Foto-ID dann in einem Album und im Papierkorb, bleibt das Foto im Album. Verwaiste Kopien löscht die App nur, wenn alle Alben und der Papierkorb lesbar sind. Diese Ausnahme ist in A-11 festgelegt und in [ADR-002](docs/adr/ADR-002-fehlerbehandlung.md) beschrieben.
+- Scheitern ein Speichern und danach auch das Zurücknehmen, bereinigt die App den Zustand erst beim nächsten Start. Liegt dieselbe Foto-ID dann in einem Album und in einem Einzelfoto-Eintrag, bleibt das Foto im Album und dieser Eintrag entfällt. Albumkacheln bleiben erhalten, da sie Fotos mit anderen Alben teilen dürfen. Verwaiste Kopien löscht die App nur, wenn alle Alben und der Papierkorb lesbar sind. Diese Ausnahme ist in A-11 festgelegt und in [ADR-002](docs/adr/ADR-002-fehlerbehandlung.md) beschrieben.
 - Ist eine einzige Albumdatei nicht lesbar, scheitert `findAll`. Die Übersicht meldet dann nur den Lesefehler (AK-02.3), und auch Album erstellen, Wiederherstellen und endgültiges Löschen scheitern, bis die Datei repariert ist. Der Fall ist selten, deshalb bleibt es bei diesem einfachen Verhalten.
 - `ImageHasher` und `PhotoStorage` lesen die gewählte Datei getrennt. Ändert sie sich genau dazwischen, etwa in einem synchronisierenden Cloud-Ordner, wird eine ungeprüfte Fassung gespeichert. Auch dieser Fall ist selten.
 - Ein einzeln entferntes Foto sucht sein Ursprungsalbum über die Album-ID. Wurde dieses Album inzwischen gelöscht und als Kachel wiederhergestellt, hat es eine neue ID (ADR-001). Beim Wiederherstellen des Fotos ist der Name dann vergeben. Die App meldet den Konflikt, und der Nutzer stellt das Foto in ein neues Album wieder her. Es geht kein Foto verloren, es ist nur ein Schritt mehr nötig.
-- Bildprüfung, Inhaltshash und das Verkleinern zur Anzeige laufen im Swing-Thread. Bei großen Bildern reagiert die Oberfläche deshalb kurz nicht. Ob die Grenze aus NFA-03 eingehalten wird, misst Block 5 (AK-N03.1).
+- Bildprüfung, Inhaltshash und das Verkleinern zur Anzeige laufen im Swing-Thread. Bei großen Bildern reagiert die Oberfläche deshalb kurz nicht. Beim Öffnen eines Albums mit 100 Fotos lag die gemessene Ladezeit auf allen fünf Laptops unter einer Sekunde. Auf einem Laptop prüfte das Team zusätzlich die sichtbare Anzeige und das Weiterblättern. Der [Messnachweis](TESTING.md#7-performance-messung-nfa-03) betrifft das Öffnen eines Albums (AK-N03.1).
 - Bricht die App beim Schreiben ab, kann eine Zwischendatei `*.tmp` liegen bleiben. Die App liest und zeigt sie nie. Die Bereinigung beim Start entfernt sie aber auch nicht, weil sie nur Dateien betrachtet, deren Name eine Foto-ID ist.
-- Die App schreibt Dateien vor dem Ersetzen nicht ausdrücklich auf den Datenträger. Nach einem Absturz der App ist eine Datei trotzdem vollständig alt oder vollständig neu, nach einem Stromausfall hängt das vom Betriebssystem ab. Ein `force()` vor dem Umbenennen allein würde nicht reichen, weil auch das Umbenennen gesichert sein müsste, und das lässt sich aus Java nicht auf allen Systemen erreichen. Für eine Einzelplatz-App nehmen wir das in Kauf. Ein Kandidat für Block 6.
+- Die App schreibt Dateien vor dem Ersetzen nicht ausdrücklich auf den Datenträger. Nach einem Absturz der App ist eine Datei trotzdem vollständig alt oder vollständig neu, nach einem Stromausfall hängt das vom Betriebssystem ab. Ein `force()` vor dem Umbenennen allein würde nicht reichen, weil auch das Umbenennen gesichert sein müsste, und das lässt sich aus Java nicht auf allen Systemen erreichen. Für eine Einzelplatz-App nehmen wir das in Kauf.
 
 ## 10. Speicherformat
 

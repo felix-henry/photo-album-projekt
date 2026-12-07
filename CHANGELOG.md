@@ -10,6 +10,10 @@ Die Projektversion bleibt `1.1.0`. Der Tag [`v1.1.0`](https://github.com/felix-h
 
 - Die App lehnt neu eingegebene Albumnamen und Tags aus rein unsichtbaren Leerraum-, Steuer- oder Formatzeichen ab. Gespeicherte Altwerte bleiben lesbar und bearbeitbar. [#45](https://github.com/felix-henry/photo-album-projekt/issues/45)
 
+### Geändert
+
+- Maven-Wrapper auf Maven 3.10.2 und JUnit auf 5.14.5 aktualisiert. [#47](https://github.com/felix-henry/photo-album-projekt/pull/47) · [#48](https://github.com/felix-henry/photo-album-projekt/pull/48)
+
 ## [1.1.0] – 2026-12-03
 
 Change Request CR-1 „Fotos in mehreren Alben und Tags“ mit Impact Analysis, Refactoring und Regressionstests aus Block 6 ([#28](https://github.com/felix-henry/photo-album-projekt/issues/28), [#46](https://github.com/felix-henry/photo-album-projekt/pull/46)).
