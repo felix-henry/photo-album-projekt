@@ -554,7 +554,7 @@ Die folgenden Haken bestätigen den im PR dokumentierten Abschlusscheck je Perso
 
 ##### Merge und Abgabe
 
-- [ ] **Abschlussstand vor dem Merge festhalten:** Kanban-Board, [Sammel-Issue #29](https://github.com/felix-henry/photo-album-projekt/issues/29) und Roadmap mit dem PR abgleichen. Erledigte Aufgaben abhaken, tatsächliches Erledigt-Datum eintragen und den Stand auf `block-7` pushen.
+- [x] **Abschlussstand vor dem Merge festhalten:** Kanban-Board, [Sammel-Issue #29](https://github.com/felix-henry/photo-album-projekt/issues/29) und Roadmap mit dem PR abgleichen. Erledigte Aufgaben abhaken, tatsächliches Erledigt-Datum eintragen und den Stand auf `block-7` pushen.
 - **Block-7-PR mergen:** Nach den fünf dokumentierten Abschlussprüfungen, vier PR-Freigaben und grüner CI den geprüften Stand nach `main` mergen.
 - **CI und Tags auf GitHub prüfen:** Die grüne CI für den Merge-Commit auf `main` prüfen. `block-7` und `final` auf diesen Commit setzen und pushen. Anschließend die Zuordnung aller Block- und Release-Tags sowie des Abgabetags auf GitHub kontrollieren. ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine), [PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe), Teamfestlegung)
 
