@@ -33,7 +33,7 @@ Jeder automatisierte Test mit AK-Bezug nennt seine AK-ID am Anfang von `@Display
 | AK | Verfahren | Testmethode |
 | --- | --- | --- |
 | AK-01.1 | Äquivalenzklassen | `CreateAlbumUseCaseTest.savesValidAlbum`<br>`AlbumTest.stripsOuterSpaces` |
-| AK-01.3 | Äquivalenzklassen | `CreateAlbumUseCaseTest.rejectsBlankName`<br>`AlbumTest.rejectsBlankName` |
+| AK-01.3 | Äquivalenzklassen | `CreateAlbumUseCaseTest.rejectsBlankName`<br>`AlbumTest.rejectsBlankName`<br>`AlbumNameLabTest.rejectsInvisibleAlbumName` |
 | AK-01.4 | Grenzwertanalyse | `AlbumTest.acceptsFiftyCharactersWithEmoji` |
 | AK-01.5 | Grenzwertanalyse | `CreateAlbumUseCaseTest.rejectsTooLongName`<br>`AlbumTest.rejectsFiftyOneCharacters` |
 | AK-01.6 | Szenario aus dem AK | `CreateAlbumUseCaseTest.reportsSaveFailure`<br>`FileAlbumRepositoryTest.reportsSaveFailure` |
@@ -48,7 +48,7 @@ Jeder automatisierte Test mit AK-Bezug nennt seine AK-ID am Anfang von `@Display
 | AK-03.5 | Szenario aus dem AK | `RenameAlbumUseCaseTest.reportsSaveFailureAndKeepsOldName` |
 | AK-04.1 | Szenario aus dem AK | `DeleteAlbumUseCaseTest.movesAlbumAsTile`<br>`TrashTest.movesAlbumAsTile` |
 | AK-04.2 | Szenario aus dem AK | `DeleteAlbumUseCaseTest.rollsBackTrashWhenDeletingFails` |
-| AK-04.3 | Szenario aus dem AK | `RestoreTrashEntryUseCaseTest.restoresTileAsAlbum`<br>`PersistenceIntegrationTest.deletedAlbumIsRestoredAfterRestart` |
+| AK-04.3 | Szenario aus dem AK | `RestoreTrashEntryUseCaseTest.restoresTileAsAlbum`<br>`RestoreTrashEntryUseCaseTest.restoresLegacyNameButRejectsItAsNewInput`<br>`PersistenceIntegrationTest.deletedAlbumIsRestoredAfterRestart` |
 | AK-04.4 | Szenario aus dem AK | `RestoreTrashEntryUseCaseTest.restoresFullTileIntoNewAlbum` |
 | AK-04.5 | Szenario aus dem AK | `RestoreTrashEntryUseCaseTest.removesCreatedAlbumWhenTrashSaveFails` |
 | AK-04.6 | Szenario aus dem AK | `RestoreTrashEntryUseCaseTest.reportsNameConflictForTile` |
@@ -85,7 +85,7 @@ Jeder automatisierte Test mit AK-Bezug nennt seine AK-ID am Anfang von `@Display
 | AK-SR01.2 | Szenario aus dem AK | `DeletePermanentlyUseCaseTest.keepsPhotoWhenDeletionFails` |
 | AK-SR01.3 | Grenzwertanalyse | `ListTrashUseCaseTest.removesDueEntriesBeforeShowing`<br>`StartupCleanupUseCaseTest.removesDueEntries`<br>`TrashEntryTest.isDueAfterExactlyThirtyTimesTwentyFourHours`<br>`TrashTest.listsOnlyDueEntries` |
 | AK-SR01.4 | Szenario aus dem AK | `DeletePermanentlyUseCaseTest.reportsPartialSuccessForTile`<br>`TrashTest.keepsPhotosThatWereNotDeleted` |
-| AK-SR01.6 | Grenzwertanalyse | `ListTrashUseCaseTest.keepsDueEntryWhenCopyCannotBeDeleted`<br>`RestoreTrashEntryUseCaseTest.refusesDueEntryAndCleansItUp`<br>`RestoreTrashEntryUseCaseTest.keepsDueEntryBlockedWhenCleanupFails`<br>`StartupCleanupUseCaseTest.keepsDueEntryWhoseCopyCannotBeDeleted`<br>`TrashEntryTest.isNotDueOneSecondBeforeDeadline`<br>`TrashTest.refusesDueEntry` |
+| AK-SR01.6 | Grenzwertanalyse und Regressionstest | `ListTrashUseCaseTest.keepsDueEntryWhenCopyCannotBeDeleted`<br>`RestoreTrashEntryUseCaseTest.refusesDueEntryAndCleansItUp`<br>`RestoreTrashEntryUseCaseTest.keepsDueEntryBlockedWhenCleanupFails`<br>`StartupCleanupUseCaseTest.keepsDueEntryWhoseCopyCannotBeDeleted`<br>`TrashEntryTest.isNotDueOneSecondBeforeDeadline`<br>`TrashTest.refusesDueEntry`<br>`PersistenceIntegrationTest.preservesTrashWhenDueCleanupCannotBeSaved` |
 
 Akzeptanzkriterien aus CR-1 (`v1.1.0`, Abschnitt 4.4):
 
@@ -100,7 +100,7 @@ Akzeptanzkriterien aus CR-1 (`v1.1.0`, Abschnitt 4.4):
 | AK-12.1 | Grenzwertanalyse | `PhotoTagTest.acceptsFifthTagInNormalizedForm`<br>`EditPhotoTagsUseCaseTest.savesTags` |
 | AK-12.2 | Grenzwertanalyse | `PhotoTagTest.rejectsSixthTag`<br>`EditPhotoTagsUseCaseTest.rejectsSixTags` |
 | AK-12.3 | Äquivalenzklassen | `PhotoTagTest.rejectsTagDifferingOnlyInCase`<br>`EditPhotoTagsUseCaseTest.rejectsDuplicateTag` |
-| AK-12.4 | Grenzwertanalyse | `PhotoTagTest.checksTagLength` (0, 1, 20, 21 Zeichen)<br>`EditPhotoTagsUseCaseTest.rejectsEmptyTag`<br>`EditPhotoTagsUseCaseTest.rejectsTooLongTag` |
+| AK-12.4 | Grenzwertanalyse und Äquivalenzklassen | `PhotoTagTest.checksTagLength` (0, 1, 20, 21 Zeichen und rein unsichtbare Tags)<br>`EditPhotoTagsUseCaseTest.rejectsEmptyTag`<br>`EditPhotoTagsUseCaseTest.rejectsTooLongTag` |
 | AK-12.5 | Szenario aus dem AK | `PhotoTagTest.removesOneTag` |
 | AK-13.1 | Äquivalenzklassen | `EditPhotoTagsUseCaseTest.filtersByTagIgnoringCase` |
 | AK-13.2 | Grenzwertanalyse | `EditPhotoTagsUseCaseTest.showsNoPhotosWithoutHit` |
@@ -123,7 +123,7 @@ Gewählt sind die Namensregel für Alben (A-02 mit der Zeichenzählung nach A-04
 
 ### 3.1 Verfahren 1: Äquivalenzklassen und Grenzwerte für den Albumnamen
 
-Regel A-02: Nach dem Entfernen äußerer Leerzeichen sind 1 bis 50 Zeichen erlaubt. Die Namen aktiver Alben sind unabhängig von Groß- und Kleinschreibung eindeutig. Ein Emoji zählt als ein Zeichen (A-04).
+Regel A-02: Nach dem Entfernen äußerer Leerzeichen sind 1 bis 50 Zeichen erlaubt. Ein neu eingegebener Name enthält mindestens ein Zeichen außerhalb von Leerraum, Steuer- und Formatzeichen. Die Namen aktiver Alben sind unabhängig von Groß- und Kleinschreibung eindeutig. Ein Emoji zählt als ein Zeichen (A-04).
 
 | Klasse | Typ | Beschreibung | Repräsentant | Erwartetes Verhalten | Testmethode |
 | --- | --- | --- | --- | --- | --- |
@@ -132,8 +132,8 @@ Regel A-02: Nach dem Entfernen äußerer Leerzeichen sind 1 bis 50 Zeichen erlau
 | ÄK3 | ungültig | nur Leerraum: Leerzeichen, Tabulator, Zeilenumbruch | „\t\n \t“ | wie ÄK2 | `AlbumNameLabTest.rejectsNameOfTabsAndLineBreaks`, `AlbumTest.rejectsBlankName` |
 | ÄK4 | ungültig | mehr als 50 Zeichen | 51 × „👨‍👩‍👧“ | „Der Albumname darf höchstens 50 Zeichen lang sein.“, kein Album gespeichert | `AlbumNameLabTest.rejectsFiftyOneComposedEmoji`, `AlbumTest.rejectsFiftyOneCharacters` |
 | ÄK5 | ungültig | Name eines aktiven Albums in anderer Groß- und Kleinschreibung, auch bei Umlauten | „äPFEL UND öL“ neben „Äpfel und Öl“ | „Dieser Albumname ist bereits vergeben.“, Alben unverändert | `AlbumNameLabTest.rejectsNameDifferingOnlyInUmlautCase`, `CreateAlbumUseCaseTest.rejectsTakenName` |
-| ÄK6 | offen | nur unsichtbare Zeichen, die nicht als Leerraum gelten: geschütztes Leerzeichen (U+00A0), Nullbreite-Leerzeichen (U+200B) | „ “ | Derzeit als Name mit 1 Zeichen angenommen; das Album hat dann einen unsichtbaren Namen. | offene Frage 1 |
-| ÄK7 | offen | gleich aussehender Name in anderer Unicode-Schreibweise: „é“ als ein Zeichen oder als „e“ mit Akzent, „ß“ und „SS“ | „Café“ neben „Café“ (zerlegt) | Derzeit als verschiedene Namen angenommen; zwei Alben sehen gleich aus. | offene Frage 2 |
+| ÄK6 | ungültig | neu eingegebener Name nur aus Leerraum, Steuer- oder Formatzeichen, etwa geschütztes Leerzeichen (U+00A0) und Nullbreite-Leerzeichen (U+200B) | U+00A0, U+0001 oder U+200B | wie ÄK2 | `AlbumNameLabTest.rejectsInvisibleAlbumName`, `AlbumLibraryTest.rejectsBlankNameAndKeepsOldName` |
+| ÄK7 | bekannte Einschränkung | Unicode-Varianten außerhalb des bisherigen Vergleichs | „Café“ mit zusammengesetztem oder zerlegtem `é`, „Straße“ und „STRASSE“ | Die Varianten können weiterhin als unterschiedliche Namen gespeichert werden. | [#45](https://github.com/felix-henry/photo-album-projekt/issues/45) |
 
 Der Wert `null` ist keine Klasse für Nutzereingaben: Bricht der Nutzer den Dialog ab, ruft die Oberfläche den Use Case nicht auf (AK-01.2, Systemtest).
 
@@ -144,10 +144,9 @@ Der Wert `null` ist keine Klasse für Nutzereingaben: Bricht der Nutzer den Dial
 | 50 Zeichen | 50 × „👨‍👩‍👧“; 49 × „a“ und „📷“ mit äußeren Leerzeichen | angenommen | `AlbumNameLabTest.acceptsFiftyComposedEmoji`, `AlbumTest.acceptsFiftyCharactersWithEmoji` |
 | 51 Zeichen | 51 × „👨‍👩‍👧“; 51 × „a“ mit äußeren Leerzeichen | abgelehnt (ÄK4) | `AlbumNameLabTest.rejectsFiftyOneComposedEmoji`, `AlbumTest.rejectsFiftyOneCharacters` |
 
-Offene fachliche Fragen (an die Auftraggeberin, festgehalten in [#45](https://github.com/felix-henry/photo-album-projekt/issues/45)):
+Die Korrektur zu ÄK6 gilt auch für neue Tags (AK-12.4). `PersistenceIntegrationTest.keepsLegacyInvisibleNamesAndTagsEditable` prüft das Lesen und Bearbeiten von Altwerten. `RestoreTrashEntryUseCaseTest.restoresLegacyNameButRejectsItAsNewInput` prüft die Übernahme eines gespeicherten Namens aus dem Papierkorb und die Ablehnung derselben Zeichen bei einer neuen Eingabe.
 
-1. Sollen Namen aus unsichtbaren Zeichen wie leere Namen abgelehnt werden (ÄK6)?
-2. Sollen gleich aussehende Namen in anderer Unicode-Schreibweise als derselbe Name gelten (ÄK7)?
+Mit der Korrektur bestanden auf `block-7` lokal 293 reguläre Tests unter JDK 21 mit Maven 3.10.2 und JUnit 5.14.5. Die Performance-Messung in Abschnitt 7 ist ein eigener Lauf.
 
 ### 3.2 Verfahren 2: Entscheidungstabelle für UC-01 „Foto hinzufügen“
 
@@ -179,9 +178,9 @@ Bei jeder Ablehnung bleiben Album und App-Kopien unverändert (NFA-01). Über 20
 
 ### 4.1 Unit-Tests für Domäne und Use Cases
 
-Domäne und Use Cases haben 203 Unit-Tests (69 in `domain`, 134 in `application`; Stand `v1.1.0` nach dem Review, in Block 5 waren es 164). Sie laufen gegen Fakes, ohne Oberfläche, ohne echte Dateien und mit fester Uhr statt Wartezeit (NFA-05). Jeder Fehlerfalltest prüft neben der Meldung auch, dass Album, Papierkorb und App-Kopien unverändert bleiben (NFA-01, AK-N01.1).
+Im Abgabestand laufen 212 Unit-Tests für Domäne und Use Cases (74 in `domain`, 138 in `application`). Im Release `v1.1.0` waren es 203. Die Tests laufen ohne Oberfläche und echte Dateien. Wo die Zeit eine Rolle spielt, verwenden sie eine feste Uhr (NFA-05). Die Fehlerfalltests prüfen den erwarteten Zustand nach der Aktion (NFA-01, AK-N01.1).
 
-Die folgenden Tests decken die fünf Regelgruppen aus NFA-05 ab und sind mit `@Tag` als Normal-, Fehler- oder Grenzfall gekennzeichnet. Dazu kommen die acht Lab-Tests aus Abschnitt 3.
+Die Tabelle zeigt Beispiele aus den fünf ursprünglichen Regelgruppen. Die Tests für Tags und Mehrfachzuordnung stehen beim Change Request in Abschnitt 4.4. Abschnitt 3 beschreibt das Test Design Lab.
 
 | Regelgruppe | Testmethode | Fall | Geprüfter Zustand |
 | --- | --- | --- | --- |
@@ -223,10 +222,20 @@ Das Refactoring (`AlbumLookup`, `Album.findPhoto`, [docs/REFACTORING.md](docs/RE
 | Rot geworden, wie in der Impact Analysis vorhergesagt | `StartupCleanupUseCaseTest.removesOnlyDuplicateFromTile`: Die Regel aus A-11 hätte ein geteiltes Foto aus einer Kachel genommen. Der Test heißt jetzt `keepsSharedPhotoInTile` und prüft das neue Verhalten: Kachel und Kopie bleiben vollständig (CR-1.2, ADR-002). |
 | Nur angepasst, fachlich unverändert | `RemovePhotoUseCaseTest` (Ergebnistyp `PhotoRemoval`), `PersistenceIntegrationTest.duplicateIsDetectedAfterRestart` (`PhotoSummary` mit Tags), die Fakes `InMemoryAlbumRepository` und `InMemoryTrashRepository` (kopieren die Tags mit) |
 | Unverändert grün | alle übrigen Tests, darunter Duplikat je Album (AK-06.x), Höchstzahl (AK-07.x), Papierkorbfristen (AK-SR01.3, AK-SR01.6), Wiederherstellen (AK-04.x, AK-09.x), Teilerfolg (AK-SR01.4) und die Dateiadapter mit dem neuen Format |
-| Im Review ergänzt (02.12.2026) | 11 Tests: zwei Kacheln mit demselben Foto, einmal endgültig gelöscht und einmal abgelaufen, mit Fakes (`SharedPhotoUseCaseTest`) und mit echten Dateiadaptern nach einem Neustart (`PersistenceIntegrationTest.otherTileStaysRestorableAfterDeletingTile`, `…AfterTileExpires`); Speicherfehler beim Ändern von Texten (`PhotoCatalogTest.failedTextChangeLeavesTitleUnchanged`, `textChangeDoesNotRewriteAlbumFile`); die Rückfallwege bei nicht lesbaren anderen Alben (`SharedPhotoUseCaseTest.createsOwnCopyWhenOtherAlbumsAreUnreadable`, `fallsBackToTrashAndStartupCleanupRemovesEntry`); „Album nicht lesbar“ in `DeleteAlbumUseCaseTest` und `RemovePhotoUseCaseTest`; ein unsichtbarer Tag in `PhotoTagTest.checksTagLength` (offen, #45). Die fünf Tests zu den beiden Fehlern schlagen ohne die Korrekturen an. |
+| Im Review ergänzt (02.12.2026) | 11 Tests: zwei Kacheln mit demselben Foto, einmal endgültig gelöscht und einmal abgelaufen, mit Fakes (`SharedPhotoUseCaseTest`) und mit echten Dateiadaptern nach einem Neustart (`PersistenceIntegrationTest.otherTileStaysRestorableAfterDeletingTile`, `…AfterTileExpires`); Speicherfehler beim Ändern von Texten (`PhotoCatalogTest.failedTextChangeLeavesTitleUnchanged`, `textChangeDoesNotRewriteAlbumFile`); die Rückfallwege bei nicht lesbaren anderen Alben (`SharedPhotoUseCaseTest.createsOwnCopyWhenOtherAlbumsAreUnreadable`, `fallsBackToTrashAndStartupCleanupRemovesEntry`); „Album nicht lesbar“ in `DeleteAlbumUseCaseTest` und `RemovePhotoUseCaseTest`; ein Test zum damals akzeptierten unsichtbaren Tag (`PhotoTagTest.checksTagLength`, in Block 7 für #45 angepasst). Die fünf Tests zu den beiden Fehlern schlagen ohne die Korrekturen an. |
 | Neu | 38 Tests für CR-1: `PhotoTagTest`, `EditPhotoTagsUseCaseTest`, `SharedPhotoUseCaseTest`, `PhotoCatalogTest` (Fotoverzeichnis und Migration von `v1.0.0`) und `PersistenceIntegrationTest.sharedPhotoSurvivesRemovalFromOneAlbum`. Vorher kamen in Block 6 die drei Domänentests aus Abschnitt 8.1 hinzu. |
 
-Die Migration von `v1.0.0` prüfen `PhotoCatalogTest.migratesAlbumFileOfVersionOne` und `PhotoCatalogTest.readsTrashFileOfVersionOne` mit Dateien im alten Format (Risiko R-1).
+Die Migration von `v1.0.0` prüfen `PhotoCatalogTest.migratesAlbumFileOfVersionOne` und `PhotoCatalogTest.readsTrashFileOfVersionOne` mit Dateien im alten Format (Risiko [R-01](RISK_ANALYSIS.md#risiken-und-maßnahmen)).
+
+**Fristbereinigung (Block 7).** `PersistenceIntegrationTest.preservesTrashWhenDueCleanupCannotBeSaved` simuliert bei drei Auslösern einen Schreibfehler: beim Start, beim Öffnen des Papierkorbs und vor dem Wiederherstellen. Neue Dateiadapter müssen beide Einträge samt Kopien vorfinden. Nach einem erfolgreichen erneuten Versuch lässt sich der jüngere Eintrag mit seinem Bild wiederherstellen.
+
+#### Migrations- und Rollback-Probelauf (Block 7)
+
+Der Probelauf vom 03.12.2026 mit dem Release-Kandidaten `ad44f95` wurde am 06.12.2026 mit dem JAR aus Block 7 wiederholt. Beide Läufe verwendeten JDK 21 und die Dateiadapter der jeweiligen Version.
+
+1. **Ausgangsbestand sichern.** Mit [`v1.0.0`](https://github.com/felix-henry/photo-album-projekt/tree/v1.0.0) in einem leeren Testordner die Alben „Sommer“, „Favoriten“ und „Archiv“ anlegen. Dieselbe PNG-Datei in alle drei Alben importieren und pro Foto unterschiedliche Titel und Beschreibungen speichern. „Archiv“ als Albumkachel in den Papierkorb verschieben. Danach den gesamten Datenordner sichern.
+2. **Kopie migrieren.** Eine Kopie der Sicherung mit dem JAR aus Block 7 öffnen. Den Titel in „Sommer“ ändern. Beide aktiven Alben über den Album-Dateiadapter und den Papierkorb über den Papierkorb-Dateiadapter speichern. Die Adapter schreiben dabei das neue Format. Beim erneuten Laden sind beide Alben, die Kachel, der geänderte Titel, die übrigen Texte und alle drei Bildkopien vorhanden. Bytegleiche Altfotos behalten ihre getrennten IDs.
+3. **Rollback prüfen.** Die unveränderte Sicherung in einen separaten Testordner kopieren und mit `v1.0.0` erneut laden. Beide Alben, die Kachel und alle ursprünglichen Titel, Beschreibungen und Bilder sind lesbar. Die zwei Albumdateien, `trash.json` und die drei Bildkopien stimmen per SHA-256 mit der Sicherung überein.
 
 ## 5. Systemtests und Usability
 
@@ -368,20 +377,20 @@ Der Test erzeugt beim ersten Lauf den Datensatz unter `target/performance-datase
 | Alanur | macOS 27.2.1 | Apple M1 Pro (10 Threads) | 32,0 GiB | 21.0.12.1 | 327 ms | 52 / 52 ms | bestanden |
 | Felix | Windows 11 Pro | AMD Ryzen 5 PRO 230 (12 Threads) | 15,3 GiB | 21.0.12.1 | 164 ms | 87 / 90 ms | bestanden |
 
-NFA-03 ist auf allen fünf Laptops erfüllt. Der langsamste Wert liegt bei 327 ms (erstes Öffnen bei Alanur), also bei rund einem Drittel der Grenze. Einschließlich des Zeichnens durch Swing waren bei Felix in einem zusätzlichen Durchlauf mit 100 Fotos Fotoanzahl, erstes Bild und der aktive Knopf „Nächstes Foto“ nach 563 ms sichtbar.
+Der Ladepfad lag auf allen fünf Laptops unter einer Sekunde. Der langsamste Wert betrug 327 ms beim ersten Öffnen auf Alanurs Laptop. Die sichtbare Anzeige einschließlich Swing und die Möglichkeit zum Weiterblättern wurden bei Felix zusätzlich geprüft: Fotoanzahl, erstes Bild und der aktive Knopf „Nächstes Foto“ waren nach 563 ms sichtbar. Dieser Teil von AK-N03.1 ist für einen Laptop belegt.
 
 ## 8. Coverage mit JaCoCo
 
-JaCoCo läuft bei jedem `./mvnw verify` mit. Der Report liegt danach unter `target/site/jacoco/index.html`; die CI lädt ihn als Artefakt `jacoco-report` hoch. Stand `block-6` nach CR-1 und Review mit 283 Tests (ohne die Performance-Messung). In Klammern der Wert aus Block 5 mit 231 Tests, wo er sich geändert hat:
+JaCoCo läuft bei `./mvnw verify` mit. Der Bericht liegt unter `target/site/jacoco/index.html` und in der CI als Artefakt `jacoco-report`. Die Tabelle zeigt den Abgabestand mit 297 Tests ohne Performance-Messung, auf ganze Prozent gerundet. In Klammern stehen abweichende Werte aus Block 5 mit 231 Tests.
 
 | Schicht | Anweisungen | Zweige | Zeilen |
 | --- | ---: | ---: | ---: |
 | `domain` | 98 % (96 %) | 100 % (92 %) | 100 % (98 %) |
-| `application` | 97 % (96 %) | 91 % | 97 % (96 %) |
+| `application` | 97 % (96 %) | 92 % (91 %) | 98 % (96 %) |
 | `infrastructure` | 92 % (91 %) | 81 % (76 %) | 91 % (90 %) |
 | `ui` | 8 % (9 %) | 10 % (11 %) | 8 % (9 %) |
 | `Main` | 0 % | – | 0 % |
-| gesamt | 59 % (57 %) | 62 % (59 %) | 64 % (62 %) |
+| gesamt | 60 % (57 %) | 65 % (59 %) | 64 % (62 %) |
 
 **Interpretation je Schicht.** Domäne und Use Cases tragen alle Geschäftsregeln und sind fast vollständig abgedeckt, wie NFA-05 es verlangt. Die in Block 5 fehlenden Zweige der Domäne waren Abwehrprüfungen; seit Block 6 sind sie getestet (Abschnitt 8.1). In der Infrastruktur fehlen Zweige beim Lesen beschädigter Dateien: Die Prüfung auf fehlende Felder in `TrashEntryFile` ist nur für einen Teil der Felder getestet. Die Oberfläche ist kaum abgedeckt, weil ihre Fenster einen Bildschirm brauchen, den die CI nicht hat; mit Tags und Filter in `AlbumWindow` ist ihr Anteil weiter leicht gesunken. Die Logik dafür liegt deshalb in `EditPhotoTagsUseCase` und `OpenAlbumUseCase` und ist dort getestet. Abgedeckt sind dort nur `ImageBuffer`, `ImageDecoder` und Startordner und Filter in `PhotoFileChooser`; die Fenster prüfen die Systemtests in Abschnitt 5.1. Die Coverage zeigt nur, welcher Code bei den Tests lief, nicht, ob die Assertions das richtige Verhalten prüfen. Deshalb sind die Tests den AK zugeordnet (Abschnitt 2), und die Fehlerfalltests prüfen den Zustand.
 
@@ -393,7 +402,7 @@ JaCoCo läuft bei jedem `./mvnw verify` mit. Der Report liegt danach unter `targ
 | `ui.TrashWindow` | 0 % (0 von 28) | Swing-Fenster, nur im Systemtest geprüft |
 | `ui.AlbumOverviewWindow` | 0 % (0 von 26) | Swing-Fenster, nur im Systemtest geprüft |
 
-Außerhalb der Oberfläche sind es `infrastructure.TrashEntryFile` (67 %, 8 von 12; in Block 5 60 %, 6 von 10), `infrastructure.FileTrashRepository` (70 %, 7 von 10) und `application.CreateAlbumUseCase` (75 %, 3 von 4). Diese Klassen sind Kandidaten für Regressionstests in Block 6.
+Außerhalb der Oberfläche sind es `infrastructure.TrashEntryFile` (67 %, 8 von 12; in Block 5 60 %, 6 von 10), `infrastructure.FileTrashRepository` (70 %, 7 von 10) und `application.CreateAlbumUseCase` (75 %, 3 von 4). Diese Klassen zeigen, wo auch im Abgabestand Zweige ungetestet bleiben.
 
 ### 8.1 Teilweise abgedeckte Domänenzeilen (Block 6)
 
@@ -405,7 +414,7 @@ Der Report von Block 5 zeigte in der Domäne drei Zeilen mit nur teilweise durch
 | `Photo`, Z. 27 | `contentHash.isBlank()` | leerer Inhaltshash | Programmierfehler oder beschädigte Albumdatei | `PhotoTest.rejectsBlankContentHash` |
 | `TrashEntry`, Z. 35 | `!album && photos.size() != 1` | Einzelfoto-Eintrag mit mehr als einem Foto | beschädigte `trash.json` beim Laden über `TrashEntry.restore` | `TrashEntryTest.rejectsRestoredSinglePhotoEntryWithTwoPhotos` |
 
-Die Tests prüfen jeweils, dass die Ausnahme fliegt; der Test zu `AlbumLibrary` prüft zusätzlich, dass Name und Bibliothek unverändert bleiben. Danach liegt die Domäne bei 100 % der Zweige und Zeilen. Gelb bleiben zwei Zeilen in `Trash.take` (Z. 55) und `Trash.remove` (Z. 77), die übrigen 2 % der Anweisungen: Die Fehlermeldung für eine unbekannte Eintrags-ID steht in einem Lambda für `Optional.orElseThrow`, das nie ausgeführt wird. JaCoCo zählt das als fehlende Anweisungen, nicht als Zweig. Die Use Cases suchen den Eintrag vorher mit `Trash.find` und melden eine unbekannte ID selbst, daher ist der Fall über die Oberfläche nicht erreichbar. 100 % Zweige heißen nicht, dass die Domäne fehlerfrei ist: Die drei Tests belegen nur, dass die Abwehr anschlägt, nicht dass jede beschädigte Datei erkannt wird.
+Die Tests prüfen jeweils, dass die Ausnahme fliegt; der Test zu `AlbumLibrary` prüft zusätzlich, dass Name und Bibliothek unverändert bleiben. Nach diesen Tests lag die Domäne in Block 6 bei 100 % der Zweige und Zeilen. Gelb blieben zwei Zeilen in `Trash.take` (Z. 55) und `Trash.remove` (Z. 77), die übrigen 2 % der Anweisungen: Die Fehlermeldung für eine unbekannte Eintrags-ID steht in einem Lambda für `Optional.orElseThrow`, das nie ausgeführt wird. JaCoCo zählt das als fehlende Anweisungen, nicht als Zweig. Die Use Cases suchen den Eintrag vorher mit `Trash.find` und melden eine unbekannte ID selbst, daher ist der Fall über die Oberfläche nicht erreichbar. 100 % Zweige heißen nicht, dass die Domäne fehlerfrei ist: Die drei Tests belegen nur, dass die Abwehr anschlägt, nicht dass jede beschädigte Datei erkannt wird.
 
 ## 9. Evaluation Set für die KI-Funktion
 

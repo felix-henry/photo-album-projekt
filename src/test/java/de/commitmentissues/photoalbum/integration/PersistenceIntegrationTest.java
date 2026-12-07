@@ -5,9 +5,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import javax.imageio.ImageIO;
@@ -19,6 +21,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import de.commitmentissues.photoalbum.application.AddPhotoUseCase;
 import de.commitmentissues.photoalbum.application.AlbumDetails;
@@ -26,14 +30,23 @@ import de.commitmentissues.photoalbum.application.AlbumSummary;
 import de.commitmentissues.photoalbum.application.CreateAlbumUseCase;
 import de.commitmentissues.photoalbum.application.DeleteAlbumUseCase;
 import de.commitmentissues.photoalbum.application.DeletePermanentlyUseCase;
+import de.commitmentissues.photoalbum.application.EditPhotoTagsUseCase;
 import de.commitmentissues.photoalbum.application.EditPhotoTextsUseCase;
+import de.commitmentissues.photoalbum.application.ListTrashUseCase;
 import de.commitmentissues.photoalbum.application.LoadPhotoUseCase;
 import de.commitmentissues.photoalbum.application.OpenAlbumUseCase;
 import de.commitmentissues.photoalbum.application.PhotoSummary;
 import de.commitmentissues.photoalbum.application.RemovePhotoUseCase;
+import de.commitmentissues.photoalbum.application.RenameAlbumUseCase;
 import de.commitmentissues.photoalbum.application.RestoreTrashEntryUseCase;
 import de.commitmentissues.photoalbum.application.StartupCleanupUseCase;
 import de.commitmentissues.photoalbum.application.Result;
+import de.commitmentissues.photoalbum.application.StorageException;
+import de.commitmentissues.photoalbum.domain.Album;
+import de.commitmentissues.photoalbum.domain.AlbumId;
+import de.commitmentissues.photoalbum.domain.Photo;
+import de.commitmentissues.photoalbum.domain.PhotoId;
+import de.commitmentissues.photoalbum.domain.Trash;
 import de.commitmentissues.photoalbum.domain.TrashEntry;
 import de.commitmentissues.photoalbum.infrastructure.FileAlbumRepository;
 import de.commitmentissues.photoalbum.infrastructure.FilePhotoStorage;
@@ -97,6 +110,32 @@ class PersistenceIntegrationTest {
     }
 
     @Test
+    @DisplayName("NFA-02: Unsichtbare Namen und Tags aus Altdaten bleiben lesbar und lassen sich korrigieren")
+    void keepsLegacyInvisibleNamesAndTagsEditable() {
+        String oldName = "\u00A0";
+        String oldTag = "\u200B";
+        FileAlbumRepository albums = new FileAlbumRepository(dataDirectory);
+        Photo photo = Photo.restore(PhotoId.newId(), "hash-strand", "", "", List.of(oldTag));
+        Album legacy = Album.restore(AlbumId.newId(), oldName, List.of(photo));
+        albums.save(legacy);
+        UUID albumId = legacy.getId().value();
+        UUID photoId = photo.getId().value();
+
+        assertEquals(oldName, openAlbum(albumId).name());
+        assertEquals(List.of(oldTag), openAlbum(albumId).photos().getFirst().tags());
+        EditPhotoTagsUseCase editTags = new EditPhotoTagsUseCase(new FileAlbumRepository(dataDirectory));
+        assertTrue(editTags.execute(albumId, photoId, List.of(oldTag, "Meer")).isSuccess());
+        assertEquals(List.of(oldTag, "meer"), openAlbum(albumId).photos().getFirst().tags());
+
+        RenameAlbumUseCase renameAlbum = new RenameAlbumUseCase(new FileAlbumRepository(dataDirectory));
+        assertTrue(renameAlbum.execute(albumId, "Urlaub").isSuccess());
+        assertTrue(editTags.execute(albumId, photoId, List.of("meer")).isSuccess());
+        AlbumDetails corrected = openAlbum(albumId);
+        assertEquals("Urlaub", corrected.name());
+        assertEquals(List.of("meer"), corrected.photos().getFirst().tags());
+    }
+
+    @Test
     @DisplayName("AK-11.1, AK-11.3, NFA-02: Ein Bild in zwei Alben hat eine Kopie; aus einem entfernt, bleibt es nach einem Neustart im anderen")
     void sharedPhotoSurvivesRemovalFromOneAlbum() throws IOException {
         CreateAlbumUseCase createAlbum = new CreateAlbumUseCase(new FileAlbumRepository(dataDirectory));
@@ -140,6 +179,58 @@ class PersistenceIntegrationTest {
 
         assertEquals(1, new FileTrashRepository(dataDirectory).load().getEntries().size());
         assertRestorableWithImage(tiles, later);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"start", "list", "restore"})
+    @DisplayName("A-10, SR-01: Scheitert das Speichern bei Fristablauf, lässt sich der Papierkorb weiterhin laden")
+    void preservesTrashWhenDueCleanupCannotBeSaved(String operation) throws IOException {
+        Clock later = Clock.offset(CLOCK, Duration.ofDays(30));
+        FileAlbumRepository albums = new FileAlbumRepository(dataDirectory);
+        FilePhotoStorage photos = new FilePhotoStorage(dataDirectory);
+        FileTrashRepository trashFiles = new FileTrashRepository(dataDirectory);
+        Path original = writePng("strand.png");
+        String hash = new Sha256ImageHasher().hash(original);
+        Photo due = new Photo(hash);
+        Photo recent = new Photo(hash);
+        Album olderAlbum = new Album("Urlaub");
+        olderAlbum.addPhoto(due);
+        Album youngerAlbum = new Album("Familie");
+        youngerAlbum.addPhoto(recent);
+        photos.store(due.getId(), original);
+        photos.store(recent.getId(), original);
+        Trash trash = new Trash(List.of());
+        TrashEntry older = trash.moveAlbum(olderAlbum, CLOCK.instant());
+        TrashEntry younger = trash.moveAlbum(youngerAlbum, later.instant());
+        trashFiles.save(trash);
+        FileTrashRepository failingTrashFiles = new FileTrashRepository(dataDirectory) {
+            @Override
+            public void save(Trash updated) {
+                throw new StorageException("Speicherfehler bei trash.json simuliert");
+            }
+        };
+
+        switch (operation) {
+            case "start" -> new StartupCleanupUseCase(albums, failingTrashFiles, photos).execute(later.instant());
+            case "list" -> assertTrue(new ListTrashUseCase(failingTrashFiles, albums, photos, later)
+                    .execute().isSuccess());
+            case "restore" -> assertEquals("Die Frist für die Wiederherstellung ist abgelaufen.",
+                    new RestoreTrashEntryUseCase(albums, failingTrashFiles, photos, later)
+                            .execute(older.getId().value()).getMessage());
+            default -> throw new IllegalArgumentException(operation);
+        }
+
+        FileTrashRepository reopened = new FileTrashRepository(dataDirectory);
+        assertEquals(List.of(older.getId(), younger.getId()),
+                reopened.load().getEntries().stream().map(TrashEntry::getId).toList());
+        assertEquals(Set.of(due.getId(), recent.getId()), photos.ids());
+
+        Result<AlbumSummary> restored = new RestoreTrashEntryUseCase(albums, reopened, photos, later)
+                .execute(younger.getId().value());
+        assertTrue(restored.isSuccess(), restored.getMessage());
+        assertEquals(List.of(), reopened.load().getEntries());
+        assertEquals(Set.of(recent.getId()), photos.ids());
+        assertArrayEquals(Files.readAllBytes(original), photos.load(recent.getId()));
     }
 
     private record SharedTiles(Path original, UUID photoId, TrashEntry older, TrashEntry younger) {

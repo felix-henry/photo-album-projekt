@@ -1,6 +1,6 @@
 # Leitfaden für PR-Reviews
 
-Jeder Reviewer prüft die Änderungen selbst und hält sein Ergebnis im PR fest. Bei Block 2–6 reviewen die vier anderen Teammitglieder den Blockbearbeiter. Bei Block 7 und dem Abschlussreview reviewen alle. Zum Blockabschluss prüft auch der Bearbeiter den gesamten Stand; seine Selbstprüfung zählt nicht als PR-Freigabe.
+Jeder Reviewer prüft die Änderungen selbst und hält sein Ergebnis im PR fest. Bei Block 2–6 reviewen die vier anderen Teammitglieder die Änderungen des Blockbearbeiters. Im Abschlussreview des Block-7-PRs prüfen alle fünf den vollständigen Abgabestand. Der PR-Autor dokumentiert seine Selbstprüfung, die vier anderen erteilen die formalen Freigaben.
 
 ## 1. Review vorbereiten
 

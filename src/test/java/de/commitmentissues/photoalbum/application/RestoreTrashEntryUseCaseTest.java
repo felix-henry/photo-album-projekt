@@ -74,6 +74,26 @@ class RestoreTrashEntryUseCaseTest {
     }
 
     @Test
+    @DisplayName("AK-04.3: Ein gespeicherter Altname lässt sich übernehmen, als neuer Name ist er unzulässig")
+    void restoresLegacyNameButRejectsItAsNewInput() {
+        String oldName = "\u200B";
+        Album legacy = Album.restore(AlbumId.newId(), oldName, List.of(new Photo("hash-1")));
+        TrashEntry tile = trashAlbum(legacy, DELETED);
+
+        Result<AlbumSummary> rejected = useCase.executeIntoNewAlbum(tile.getId().value(), oldName);
+
+        assertEquals("Der Albumname darf nicht leer sein.", rejected.getMessage());
+        assertEquals(List.of(), albums.names());
+        assertEquals(1, trash.entries().size());
+
+        Result<AlbumSummary> restored = useCase.execute(tile.getId().value());
+
+        assertEquals(oldName, restored.getValue().name());
+        assertEquals(List.of("hash-1"), hashesOf(restored.getValue().id()));
+        assertEquals(List.of(), trash.entries());
+    }
+
+    @Test
     @DisplayName("AK-04.6: Heißt ein anderes Album schon so, wird der Konflikt gemeldet und die Kachel bleibt")
     @Tag("fehlerfall")
     void reportsNameConflictForTile() {

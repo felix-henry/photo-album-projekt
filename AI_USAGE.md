@@ -135,7 +135,7 @@ Aktueller Punkt: Refactoring. Wähle eine intern verbesserungsbedürftige Stelle
 | **Werkzeug/Modell und Prompt oder Skill** | Claude Code in der Desktop-App mit Claude Opus 5.5 am 28.11.2026. Wie in Fall 5 hat der Agent selbst gebaut, committet und gepusht. Kontext waren CHANGE_REQUEST.md, AGENTS.md, die ADRs und der Code auf `block-6`. [Arbeitsauftrag](#prompt-zu-fall-6) |
 | **Ergebnis** | Zwei `feat`-Commits (Tags in der Domäne; Speicherung mit `photos.json`, Verknüpfen beim Import, Entfernen, Filter, Oberfläche), 38 neue Tests, ADR-004 und Anpassungen in REQUIREMENTS, ADR-001, ADR-002, ARCHITECTURE, TESTING, README und CHANGELOG. `.\mvnw.cmd verify`: 272 Tests grün. |
 | **Kritische Bewertung** | (1) **Abweichung von der eigenen Analyse:** Der Agent legte die Verweise in die Dateiadapter statt in `Album` und einen neuen Port. Das hielt die Änderung klein, widerspricht aber Abschnitt 4.1 der Impact Analysis; die Abweichung ist in ADR-004 und im Rückblick begründet und muss im Review bestätigt werden. (2) **Vorhersage der roten Tests:** Die Mini-Analyse traf den einen Test, der rot wurde. Die längere Liste in Abschnitt 5.1 war zu pessimistisch, weil sie vom ursprünglichen Entwurf ausging. (3) **Lücken, die erst beim Umsetzen auffielen:** Ohne die Regel „Papierkorb ergänzt nur“ hätte ein Wiederherstellen ältere Texte zurückgeschrieben; ohne das Entfernen aus `photos.json` wären Texte gelöschter Fotos liegen geblieben (SR-01). Beides fand der Agent beim Durchdenken der Abläufe, nicht durch einen roten Test; dafür gibt es jetzt `PhotoCatalogTest.trashDoesNotOverwriteNewerTexts` und `deletingCopyRemovesCatalogEntry`. (4) **Nicht geprüft:** Die Oberfläche wurde nur gestartet, nicht durchgeklickt. (5) **Erst im Review gefunden:** Der Löschfehler bei zwei Kacheln mit demselben Foto (Gegenmaßnahme zu R-2 nicht umgesetzt) und der falsche Fehler in `FileAlbumRepository.save` beim Ändern von Texten und Tags. Weder der Agent noch die 272 Tests hatten sie erkannt, weil die Tests jeweils nur eine Kachel und Fakes ohne zweiten Schreibschritt nutzten. Behoben im Review mit Tests, die ohne Korrektur anschlagen (CHANGE_REQUEST.md, Abschnitt 10.3). |
-| **Entscheidung** | **Übernommen:** Code, Tests und Dokumentation, nachdem der Agent Diff und Testbericht geprüft hat; Alex und das Team prüfen sie im Review. **Angepasst:** In `EditPhotoTagsUseCase` fehlten zunächst Tests für zwei Meldungen; nach der Coverage-Messung ergänzt (Anwendung wieder 91 % Zweige). **Offen:** Systemtest der Oberfläche im Review. |
+| **Entscheidung** | **Übernommen:** Code, Tests und Dokumentation, nachdem der Agent Diff und Testbericht geprüft hatte. Das Team prüfte die Änderungen im [Block-6-PR](https://github.com/felix-henry/photo-album-projekt/pull/46). **Angepasst:** In `EditPhotoTagsUseCase` fehlten zunächst Tests für zwei Meldungen; nach der Coverage-Messung ergänzt (Anwendung wieder 91 % Zweige). **Nachprüfung:** Pit prüfte die Oberfläche in [Systemtest S3](TESTING.md#51-manuelle-systemtests). |
 
 ### Prompt zu Fall 6
 
@@ -145,3 +145,21 @@ Arbeitsauftrag, zusammengefasst aus der Sitzung:
 Setze den Change Request CR-1 nach der Impact Analysis in CHANGE_REQUEST.md und den Teamentscheidungen F-1 bis F-5 aus Abschnitt 9 um. Halte dich an AGENTS.md: einen Roadmap-Punkt nach dem anderen, Umfang auf das Nötige beschränken, Geschäftsregeln in der Domäne, Dateizugriffe über die Ports.
 Sichere geändertes und vorhandenes Verhalten mit Tests ab, die den Akzeptanzkriterien zugeordnet sind, und prüfe nach jedem Schritt mit .\mvnw.cmd verify. Passe REQUIREMENTS, ARCHITECTURE, die ADRs, TESTING.md, README und CHANGELOG an, setze die Version auf 1.1.0 und schreibe den Rückblick in CHANGE_REQUEST.md. Melde Abweichungen von der Impact Analysis und was du nicht prüfen konntest. Stelle den PR danach auf Review.
 ```
+
+## Fall 7 – Risiken und Abgabestand vorbereiten, Block 7
+
+| Feld | Inhalt |
+| --- | --- |
+| **Aufgabe/Ziel** | Den lokalen Abgabestand prüfen und die Risikoanalyse sowie die Abschlusspräsentation vorbereiten. |
+| **Werkzeug/Modell und Prompt oder Skill** | Codex, genaue Modellkennung der Sitzung nicht ausgewiesen. [Arbeitsauftrag](#prompt-zu-fall-7), Skills für Präsentationen und PDF. |
+| **Ergebnis** | Risikoanalyse mit Matrix und Quality Gates, ein Migrations- und Rollback-Probelauf mit Testdaten sowie eine aktualisierte PDF-Fassung der bereits gehaltenen Präsentation. |
+| **Kritische Bewertung** | Der Probelauf belegt den Ablauf für die verwendeten Testdaten. In der ersten Fassung des Architekturdiagramms standen Metadaten und Bildkopie ohne Zuordnung zum Speicherort. [ADR-004](docs/adr/ADR-004-fotoverzeichnis.md#entscheidung) trennt Metadaten und Bilddatei. |
+| **Entscheidung** | Den Probelauf als Nachweis verwenden und bei der Migration eigener Daten eine vollständige Sicherung vorsehen. Das Diagramm unterscheidet nun `photos.json` für Metadaten und `photos/` für Bildkopien. Die Risikoanalyse belegt, unter welchen Bedingungen das Team die Version freigibt. |
+
+### Prompt zu Fall 7
+
+```text
+Arbeite die lokal machbaren Punkte der ROADMAP für Block 7 ab. Committe nichts und berichte, was du erledigt hast. Die bisherige Präsentation liegt in docs/presentation/.
+```
+
+**Abschlussprüfung.** Auf den Auftrag, das Repository als Ganzes auf Qualität und Konsistenz zu prüfen, fand Codex eine falsche Schreibreihenfolge bei der Fristbereinigung. Die grüne CI deckte den konkreten Schreibfehler nicht ab. Der Befund ließ sich mit echten Dateiadaptern und einem simulierten Schreibfehler in drei Abläufen reproduzieren. Wir haben die sichere Schreibreihenfolge des manuellen Löschens für die Fristbereinigung übernommen und den Fall als [Regressionstest](TESTING.md#44-regressionstests-für-change-request-und-refactoring-block-6) abgesichert.

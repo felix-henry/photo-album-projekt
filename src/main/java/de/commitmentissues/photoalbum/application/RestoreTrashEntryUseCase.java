@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import de.commitmentissues.photoalbum.domain.Album;
+import de.commitmentissues.photoalbum.domain.AlbumId;
 import de.commitmentissues.photoalbum.domain.AlbumLibrary;
 import de.commitmentissues.photoalbum.domain.DomainException;
 import de.commitmentissues.photoalbum.domain.Trash;
@@ -75,7 +76,7 @@ public class RestoreTrashEntryUseCase {
             return Result.failure("Der Eintrag wurde nicht gefunden.");
         }
         boolean expired = entry.isDue(now);
-        cleanUpDueEntries(trash, all, now);
+        trash = cleanUpDueEntries(trash, all, now);
         if (expired) {
             return Result.failure(EXPIRED);
         }
@@ -83,7 +84,7 @@ public class RestoreTrashEntryUseCase {
         Target target;
         try {
             trash.take(id, now);
-            target = newAlbumName == null ? originOf(entry, all) : newAlbum(newAlbumName, all);
+            target = newAlbumName == null ? originOf(entry, all) : addNewAlbum(new Album(newAlbumName), all);
             entry.getPhotos().forEach(target.album()::addPhoto);
         } catch (DomainException e) {
             return Result.failure(messageFor(e.getViolation(), entry, newAlbumName == null));
@@ -91,15 +92,15 @@ public class RestoreTrashEntryUseCase {
         return saveAlbumThenTrash(target, entry, trash);
     }
 
-    private void cleanUpDueEntries(Trash trash, List<Album> all, Instant now) {
+    private Trash cleanUpDueEntries(Trash trash, List<Album> all, Instant now) {
         if (trash.dueEntries(now).isEmpty()) {
-            return;
+            return trash;
         }
         try {
-            DueEntryCleanup.run(trash, DueEntryCleanup.photosInAlbums(all), photoStorage, now);
-            trashRepository.save(trash);
+            return DueEntryCleanup.run(trash, DueEntryCleanup.photosInAlbums(all), trashRepository, photoStorage, now);
         } catch (StorageException e) {
-            // Nicht bereinigte Einträge bleiben gesperrt und werden später erneut bereinigt (A-10).
+            // Scheitert das Speichern vor dem Löschen, bleiben die fälligen Einträge gesperrt (A-10).
+            return trash;
         }
     }
 
@@ -112,11 +113,10 @@ public class RestoreTrashEntryUseCase {
                 return new Target(origin.get(), false);
             }
         }
-        return newAlbum(entry.getOriginAlbumName(), all);
+        return addNewAlbum(Album.restore(AlbumId.newId(), entry.getOriginAlbumName()), all);
     }
 
-    private static Target newAlbum(String name, List<Album> all) {
-        Album album = new Album(name);
+    private static Target addNewAlbum(Album album, List<Album> all) {
         new AlbumLibrary(all).add(album);
         return new Target(album, true);
     }

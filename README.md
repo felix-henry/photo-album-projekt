@@ -18,15 +18,15 @@ Wir entwickeln eine kleine Anwendung, mit der Jugendliche und junge Erwachsene F
 
 ## 👥 Team
 
-| Mitglied | GitHub |
-| --- | --- |
-| Moritz | [morham1](https://github.com/morham1) |
-| Alex | [alexsubow1-ai](https://github.com/alexsubow1-ai) |
-| Alanur | [alanurtinel](https://github.com/alanurtinel) |
-| Pit | [GamerO815](https://github.com/GamerO815) |
-| Felix | [felix-henry](https://github.com/felix-henry) |
+| Mitglied | GitHub | Hauptzuständig für |
+| --- | --- | --- |
+| Felix | [felix-henry](https://github.com/felix-henry) | Block 2 |
+| Alanur | [alanurtinel](https://github.com/alanurtinel) | Block 3 |
+| Moritz | [morham1](https://github.com/morham1) | Block 4 |
+| Pit | [GamerO815](https://github.com/GamerO815) | Block 5 |
+| Alex | [alexsubow1-ai](https://github.com/alexsubow1-ai) | Block 6 |
 
-Felix übernimmt die Rolle des Git-Maintainers.
+Block 1 und Block 7 haben wir zu fünft erarbeitet und gemeinsam abgestimmt. Felix hat den Großteil dieser Änderungen committet.
 
 **Dozentin und Auftraggeberin:** Ana ([dragoana25](https://github.com/dragoana25)).
 
@@ -40,23 +40,41 @@ Die Anwendung bietet:
 - Ein Foto in mehreren Alben: Dieselbe Bilddatei in einem weiteren Album hinzufügen verknüpft das vorhandene Foto, die Datei liegt nur einmal vor (seit `v1.1.0`).
 - Fotos mit bis zu fünf Tags versehen und ein Album nach einem Tag filtern (seit `v1.1.0`).
 - Einen Papierkorb: Gelöschte Alben und entfernte Fotos lassen sich 30 Tage lang wiederherstellen oder vorher endgültig löschen.
-- Ungültige Eingaben und definierte Fehlerfälle mit verständlichen fachlichen Fehlermeldungen behandeln. Bei abgewiesenen Operationen bleibt der Zustand unverändert.
+- Ungültige Eingaben mit verständlicher Meldung ablehnen. Beim endgültigen Löschen meldet die App auch Teilerfolge.
 
 Die Anforderungen, Auftraggeberentscheidungen und Teamannahmen stehen in [REQUIREMENTS.md](REQUIREMENTS.md).
 
-## ⚙️ Technische Rahmenbedingungen
+## Build, Tests und Start
 
-| Bereich | Festlegung und Version |
-| --- | --- |
-| Programmiersprache | Java 21 (JDK 21, zum Beispiel Eclipse Temurin) |
-| Build | Maven 3.10.1 über den Maven-Wrapper im Repository ([ADR-000](docs/adr/ADR-000-build.md)) |
-| Oberfläche | Swing aus dem JDK ([ARCHITECTURE.md](ARCHITECTURE.md)) |
-| Datenhaltung | JSON-Dateien im lokalen Dateisystem mit Gson 2.15.0 ([ADR-001](docs/adr/ADR-001-speicherung.md), [ADR-003](docs/adr/ADR-003-json-bibliothek.md)); das Format beschreibt [ARCHITECTURE.md, Abschnitt 10](ARCHITECTURE.md#10-speicherformat) |
-| Automatisierte Tests | JUnit 5.14.4 mit Maven Surefire 3.6.1 |
-| Coverage | JaCoCo 0.8.16 |
-| Versionsverwaltung | Git, gemeinsames Repository und geschützter `main`-Branch |
-| CI | GitHub Actions mit Temurin JDK 21 bei jedem Push auf `main` und jedem Pull Request; die Prüfung `build` ist für `main` Pflicht |
-| Abhängigkeitsupdates | GitHub Dependabot, wöchentlich für Maven und GitHub Actions |
+Projektversion: `1.1.0`. Die Versionshistorie steht im [Changelog](CHANGELOG.md).
+
+**Voraussetzung:** ein JDK 21. Maven muss nicht installiert sein, der Maven-Wrapper im Repository lädt Maven 3.10.2 beim ersten Aufruf selbst. Welches JDK der Wrapper verwendet, zeigt:
+
+```bash
+./mvnw -v          # Windows: .\mvnw.cmd -v
+```
+
+Unter „Java version“ muss 21 stehen. Sonst `JAVA_HOME` auf das JDK 21 setzen.
+
+**Bauen und testen:**
+
+```bash
+./mvnw verify      # Windows: .\mvnw.cmd verify
+```
+
+Der Befehl kompiliert, führt die regulären Tests aus und baut das ausführbare JAR `target/photo-album-1.1.0.jar`. Schlägt ein Test fehl, schlägt auch der Build fehl. Der JaCoCo-Bericht liegt unter `target/site/jacoco/index.html`. Die [Performance-Messung](TESTING.md#7-performance-messung-nfa-03) läuft separat.
+
+**Starten:**
+
+```bash
+java -jar target/photo-album-1.1.0.jar
+```
+
+`java` muss dabei ebenfalls Version 21 sein (`java -version`). Unter Windows geht es auch direkt über `JAVA_HOME`: `& "$env:JAVA_HOME\bin\java.exe" -jar target\photo-album-1.1.0.jar`.
+
+Die Anwendung legt ihre Daten im Ordner `.photo-album` im Benutzerverzeichnis ab, unter Windows also `C:\Users\<Name>\.photo-album`. Aufbau und Dateiformat beschreibt [ARCHITECTURE.md, Abschnitt 10](ARCHITECTURE.md#10-speicherformat). Wer mit leeren Daten starten will, benennt den Ordner vorher um. Gelöscht wird dabei nichts.
+
+Vor dem Wechsel von `v1.0.0` auf `v1.1.0` den gesamten Datenordner sichern. Den Ablauf für Upgrade und Rückkehr zur vorherigen Version beschreibt die [Risikoanalyse](RISK_ANALYSIS.md#rollout-migration-und-rollback).
 
 ## Vorgehen und Zusammenarbeit
 
@@ -120,6 +138,8 @@ Versionierte Dateien und Ordner; Unterrichtsfolien und Projektbeschreibung sind 
 ├── <a href="mvnw">mvnw</a>
 ├── <a href="mvnw.cmd">mvnw.cmd</a>
 ├── <a href="pom.xml">pom.xml</a>
+├── <a href="eval/">eval/</a>
+│   └── <a href="eval/describe-photo/cases.md">describe-photo/cases.md</a>
 ├── <a href="src/">src/</a>
 │   └── ...
 └── <a href="docs/">docs/</a>
@@ -131,7 +151,8 @@ Versionierte Dateien und Ordner; Unterrichtsfolien und Projektbeschreibung sind 
     ├── <a href="docs/lecture_slides/">lecture_slides/</a>
     │   └── ...
     ├── <a href="docs/presentation/">presentation/</a>
-    │   └── <a href="docs/presentation/Inhalt%20folgt">Inhalt folgt</a>
+    │   ├── <a href="docs/presentation/Abschlusspr%C3%A4sentation.pdf">Abschlusspräsentation.pdf</a>
+    │   └── <a href="docs/presentation/Photo%20Album%20%E2%80%93%20Commitment%20Issues.pptx">Photo Album – Commitment Issues.pptx</a>
     ├── <a href="docs/prototype/">prototype/</a>
     │   └── <a href="docs/prototype/index.html">index.html</a>
     ├── <a href="docs/review/">review/</a>
@@ -142,30 +163,16 @@ Versionierte Dateien und Ordner; Unterrichtsfolien und Projektbeschreibung sind 
 
 </details>
 
-## Build, Tests und Start
+## ⚙️ Technische Rahmenbedingungen
 
-**Voraussetzung:** ein JDK 21. Maven muss nicht installiert sein, der Maven-Wrapper im Repository lädt Maven 3.10.1 beim ersten Aufruf selbst. Welches JDK der Wrapper verwendet, zeigt:
-
-```bash
-./mvnw -v          # Windows: .\mvnw.cmd -v
-```
-
-Unter „Java version“ muss 21 stehen. Sonst `JAVA_HOME` auf das JDK 21 setzen.
-
-**Bauen und testen:**
-
-```bash
-./mvnw verify      # Windows: .\mvnw.cmd verify
-```
-
-Der Befehl kompiliert, führt alle Tests aus und baut das ausführbare JAR `target/photo-album-1.1.0.jar`. Schlägt ein Test fehl, schlägt auch der Build fehl. Den Coverage-Report von JaCoCo öffnet `target/site/jacoco/index.html`.
-
-**Starten:**
-
-```bash
-java -jar target/photo-album-1.1.0.jar
-```
-
-`java` muss dabei ebenfalls Version 21 sein (`java -version`). Unter Windows geht es auch direkt über `JAVA_HOME`: `& "$env:JAVA_HOME\bin\java.exe" -jar target\photo-album-1.1.0.jar`.
-
-Die Anwendung legt ihre Daten im Ordner `.photo-album` im Benutzerverzeichnis ab, unter Windows also `C:\Users\<Name>\.photo-album`. Aufbau und Dateiformat beschreibt [ARCHITECTURE.md, Abschnitt 10](ARCHITECTURE.md#10-speicherformat). Wer mit leeren Daten starten will, benennt den Ordner vorher um. Gelöscht wird dabei nichts.
+| Bereich | Festlegung und Version |
+| --- | --- |
+| Programmiersprache | Java 21 (JDK 21, zum Beispiel Eclipse Temurin) |
+| Build | Maven 3.10.2 über den Maven-Wrapper im Repository ([ADR-000](docs/adr/ADR-000-build.md)) |
+| Oberfläche | Swing aus dem JDK ([ARCHITECTURE.md](ARCHITECTURE.md)) |
+| Datenhaltung | JSON-Dateien im lokalen Dateisystem mit Gson 2.15.0 ([ADR-001](docs/adr/ADR-001-speicherung.md), [ADR-003](docs/adr/ADR-003-json-bibliothek.md)); das Format beschreibt [ARCHITECTURE.md, Abschnitt 10](ARCHITECTURE.md#10-speicherformat) |
+| Automatisierte Tests | JUnit 5.14.5 mit Maven Surefire 3.6.1 |
+| Coverage | JaCoCo 0.8.16 |
+| Versionsverwaltung | Git, gemeinsames Repository und geschützter `main`-Branch |
+| CI | GitHub Actions mit Temurin JDK 21 bei jedem Push auf `main` und jedem Pull Request; die Prüfung `build` ist für `main` Pflicht |
+| Abhängigkeitsupdates | GitHub Dependabot, wöchentlich für Maven und GitHub Actions |

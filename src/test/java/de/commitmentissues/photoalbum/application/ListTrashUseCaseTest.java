@@ -84,6 +84,22 @@ class ListTrashUseCaseTest {
     }
 
     @Test
+    @DisplayName("ADR-002: Scheitert die Wiederaufnahme einer nicht gelöschten Kopie, zeigt die Liste den gespeicherten Stand")
+    void showsSavedTrashWhenFailedDeletionCannotBePutBack() {
+        TrashEntry due = trashPhoto("hash-1", NOW.minus(RETENTION));
+        TrashEntry recent = trashPhoto("hash-2", NOW);
+        photos.failOnDelete = true;
+        trash.failAfterSaves(1);
+
+        List<TrashEntrySummary> entries = useCase.execute().getValue();
+
+        assertEquals(List.of(recent.getId().value()), entries.stream().map(TrashEntrySummary::id).toList());
+        assertEquals(List.of(recent.getId()), trash.entries().stream().map(TrashEntry::getId).toList());
+        assertEquals(Set.of(due.getPhotos().getFirst().getId(), recent.getPhotos().getFirst().getId()),
+                photos.storedIds());
+    }
+
+    @Test
     @DisplayName("ADR-002: Eine Kopie, auf die noch ein Album verweist, wird nicht gelöscht")
     void keepsCopyReferencedByAlbum() {
         Album urlaub = albumWith("Urlaub", "hash-1");

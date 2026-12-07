@@ -10,9 +10,9 @@
 | [4](#block-4-implementierung-und-git) | Implementierung und Git | Pflichtfunktionalität, Build, Reviews und CI; Release `v0.1.0` | `block-4`, `v0.1.0` | ✅ 18.11.2026 |
 | [5](#block-5-tests-und-qualität) | Tests und Qualität | [TESTING.md](TESTING.md), Unit- und Integrationstests, 2 Blackbox-Verfahren, Usability-Protokoll und Evaluation Set; Release `v1.0.0` | `block-5`, `v1.0.0` | ✅ 20.11.2026 |
 | [6](#block-6-whitebox-change-request-und-refactoring) | Change Request und Refactoring | Impact Analysis in [CHANGE_REQUEST.md](CHANGE_REQUEST.md), Coverage-Interpretation, [REFACTORING.md](docs/REFACTORING.md) und Umsetzung des Change Requests; Release `v1.1.0` | `block-6`, `v1.1.0` | ✅ 03.12.2026 |
-| [7](#block-7-risiken-release-entscheidung-und-präsentation) | Risiken und Präsentation | [RISK_ANALYSIS.md](RISK_ANALYSIS.md), begründete Release-Entscheidung und Abschlusspräsentation | `block-7`, `final` | ☐ |
+| [7](#block-7-risiken-release-entscheidung-und-präsentation) | Risiken und Präsentation | [RISK_ANALYSIS.md](RISK_ANALYSIS.md), begründete Release-Entscheidung, Abschlusspräsentation und geprüftes Abgaberepository | `block-7`, `final` | ✅ 07.12.2026 |
 
-Release-Versionen werden in `pom.xml`, den JAR-Namen der [README](README.md) und [CHANGELOG.md](CHANGELOG.md) vor dem jeweiligen Merge angepasst. Block- und Release-Tags zeigen auf denselben Merge-Commit. Nach Block 7 zeigt `final` zunächst auf den Block-7-Merge, nach dem Abschlussreview auf den neuesten geprüften Commit auf `main`. Der verbindliche Abgabetag `final` muss laut [Projektbeschreibung](docs/task_description/Projektbeschreibung_Photo_Album.md) spätestens am **23. November** vorliegen.
+Release-Versionen werden in `pom.xml`, den JAR-Namen der [README](README.md) und [CHANGELOG.md](CHANGELOG.md) vor dem jeweiligen Merge angepasst. Block- und Release-Tags zeigen auf denselben Merge-Commit. Der verbindliche Abgabetag `final` zeigt zusammen mit `block-7` auf den geprüften Merge-Commit von Block 7. Die [Abgabefrist](#abgabetermin) endet am **7. Dezember 2026**.
 
 ### Arbeitsverteilung
 
@@ -30,7 +30,7 @@ Bei Block 2–6 übernimmt der Bearbeiter die Aufgaben und Dokumentation seines 
 
 **Blockabschlüsse:** Alle fünf prüfen den zusammengeführten Stand, einschließlich des Blockbearbeiters. Die vier anderen Teammitglieder geben die erforderlichen PR-Freigaben ab. Korrekturen übernimmt der jeweilige Blockbearbeiter; bei Block 1 und 7 arbeitet das Team gemeinsam. Nach Änderungen prüfen die Reviewer die betroffenen Punkte erneut. (Projektfestlegung)
 
-**Git-Maintenance:** Felix übernimmt weiterhin die technische Abwicklung von Branches, Merges und Tags. Nach Block 7 prüfen alle fünf den vollständigen Abgabestand im gemeinsamen Abschlussreview. (Projektfestlegung)
+Bei Block 2–6 übernimmt die jeweils zuständige Person den Merge und die abschließenden Git-Schritte einschließlich Tagging. Block 1 und 7 schließt das Team gemeinsam ab. Den vollständigen Abgabestand prüfen alle fünf im [Abschlussreview des Block-7-PRs](#abschlussreview-im-block-7-pr). (Projektfestlegung)
 
 <details>
 <summary>Hinweise zu Quellen und Bearbeitungsstand</summary>
@@ -472,7 +472,7 @@ Die Listen ab Block 2 sind Arbeitslisten. Ein vorhandener Entwurf erfüllt einen
 
 ### Block 7: Risiken, Release-Entscheidung und Präsentation
 
-**Ziel:** Risikoanalyse, begründete Release-Entscheidung, Präsentation und vollständiger Abgabestand liegen für das Abschlussreview vor. **Abschluss:** `block-7` und erster Stand von `final`. Sammel-Issue: [#29](https://github.com/felix-henry/photo-album-projekt/issues/29). ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine); Teamfestlegung)
+**Ziel:** Risikoanalyse, begründete Release-Entscheidung und Abschlusspräsentation liegen vor. Das Team prüft den vollständigen Abgabestand vor dem Merge. **Abschluss:** `block-7` und `final`. Sammel-Issue: [#29](https://github.com/felix-henry/photo-album-projekt/issues/29). ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine); Teamfestlegung)
 
 <details>
 <summary>Arbeitsschritte und Zuständigkeiten</summary>
@@ -481,105 +481,84 @@ Die Listen ab Block 2 sind Arbeitslisten. Ein vorhandener Entwurf erfüllt einen
 
 > **Dateien:** [RISK_ANALYSIS.md](RISK_ANALYSIS.md) (Risiken, Matrix und Maßnahmen).
 
-- [ ] **Mindestens drei Risiken bewerten:** In [RISK_ANALYSIS.md](RISK_ANALYSIS.md) mindestens ein Produkt- und ein Projektrisiko berücksichtigen. Je Risiko Eintrittswahrscheinlichkeit und Auswirkung kurz begründen, den Risikowert als Wahrscheinlichkeit × Auswirkung bestimmen und in einer Risikomatrix einordnen. ([PB §14](docs/task_description/Projektbeschreibung_Photo_Album.md#14-release--und-risikoanalyse-block-7); [Block 7, S. 15](docs/lecture_slides/Block_7_Management_und_Abschlusspraesentationen_final.pdf#page=15))
-- [ ] **Risikostrategien und Maßnahmen mit Verantwortlichen festlegen:** Je Risiko eine Strategie, eine konkrete Maßnahme und die zuständige Person nennen. ([PB §14](docs/task_description/Projektbeschreibung_Photo_Album.md#14-release--und-risikoanalyse-block-7); [Block 7, S. 15](docs/lecture_slides/Block_7_Management_und_Abschlusspraesentationen_final.pdf#page=15))
+- [x] **Mindestens drei Risiken bewerten:** In [RISK_ANALYSIS.md](RISK_ANALYSIS.md) mindestens ein Produkt- und ein Projektrisiko berücksichtigen. Je Risiko Eintrittswahrscheinlichkeit und Auswirkung kurz begründen, den Risikowert als Wahrscheinlichkeit × Auswirkung bestimmen und in einer Risikomatrix einordnen. ([PB §14](docs/task_description/Projektbeschreibung_Photo_Album.md#14-release--und-risikoanalyse-block-7); [Block 7, S. 15](docs/lecture_slides/Block_7_Management_und_Abschlusspraesentationen_final.pdf#page=15))
+- [x] **Risikostrategien und Maßnahmen mit Verantwortlichen festlegen:** Je Risiko eine Strategie, eine konkrete Maßnahme und die zuständige Person nennen. ([PB §14](docs/task_description/Projektbeschreibung_Photo_Album.md#14-release--und-risikoanalyse-block-7); [Block 7, S. 15](docs/lecture_slides/Block_7_Management_und_Abschlusspraesentationen_final.pdf#page=15))
 
 > **Dateien:** [RISK_ANALYSIS.md](RISK_ANALYSIS.md) (Quality Gates und Beleglinks).
 
-- [ ] **Vier bis sechs Quality Gates mit Beleglinks bewerten:** Je Gate einen konkreten Link zum Nachweis und den Status erfüllt/nicht erfüllt festhalten. ([PB §14](docs/task_description/Projektbeschreibung_Photo_Album.md#14-release--und-risikoanalyse-block-7); [Block 7, S. 15](docs/lecture_slides/Block_7_Management_und_Abschlusspraesentationen_final.pdf#page=15))
+- [x] **Vier bis sechs Quality Gates mit Beleglinks bewerten:** Je Gate einen konkreten Link zum Nachweis und den Status erfüllt/nicht erfüllt festhalten. ([PB §14](docs/task_description/Projektbeschreibung_Photo_Album.md#14-release--und-risikoanalyse-block-7); [Block 7, S. 15](docs/lecture_slides/Block_7_Management_und_Abschlusspraesentationen_final.pdf#page=15))
 
 > **Dateien:** [RISK_ANALYSIS.md](RISK_ANALYSIS.md) (Rollout, Migration/Rollback und KI-Governance).
 
-- [ ] **Rollout-Plan und KI-Governance beschreiben:** Strategie, Migration und Rollback sowie einen Abschnitt KI-Governance dokumentieren. ([PB §14](docs/task_description/Projektbeschreibung_Photo_Album.md#14-release--und-risikoanalyse-block-7))
+- [x] **Rollout-Plan und KI-Governance beschreiben:** Strategie, Migration und Rollback sowie einen Abschnitt KI-Governance dokumentieren. ([PB §14](docs/task_description/Projektbeschreibung_Photo_Album.md#14-release--und-risikoanalyse-block-7))
 
 > **Dateien:** [RISK_ANALYSIS.md](RISK_ANALYSIS.md) (Release-Entscheidung).
 
-- [ ] **Release-Entscheidung mit Matrix und Gates belegen:** Ja, nein oder unter Bedingungen entscheiden und die verwendete Risikomatrix sowie die Quality Gates mit ihren Beleglinks in der Begründung verknüpfen. Eine begründete Ablehnung wird nicht schlechter bewertet als eine Zustimmung. ([PB §14](docs/task_description/Projektbeschreibung_Photo_Album.md#14-release--und-risikoanalyse-block-7); [Block 7, S. 15](docs/lecture_slides/Block_7_Management_und_Abschlusspraesentationen_final.pdf#page=15))
+- [x] **Release-Entscheidung mit Matrix und Gates belegen:** Ja, nein oder unter Bedingungen entscheiden und die verwendete Risikomatrix sowie die Quality Gates mit ihren Beleglinks in der Begründung verknüpfen. Eine begründete Ablehnung wird nicht schlechter bewertet als eine Zustimmung. ([PB §14](docs/task_description/Projektbeschreibung_Photo_Album.md#14-release--und-risikoanalyse-block-7); [Block 7, S. 15](docs/lecture_slides/Block_7_Management_und_Abschlusspraesentationen_final.pdf#page=15))
 
 #### 2. Abschlusspräsentation
 
-> **Dateien:** [docs/presentation/](docs/presentation/) (Präsentation als PDF).
+> **Dateien:** [Vortragsfassung (PPTX)](docs/presentation/Photo%20Album%20%E2%80%93%20Commitment%20Issues.pptx). [Abgabefassung (PDF)](docs/presentation/Abschlusspr%C3%A4sentation.pdf).
 
-- [ ] **Präsentationsformat einhalten:** Zehn Minuten Präsentation mit hartem Stopp und fünf Minuten Diskussion; maximal acht Folien und eine gezielte Demo von höchstens 90 Sekunden. Alle Teammitglieder sprechen substanziell. ([PB §16.2](docs/task_description/Projektbeschreibung_Photo_Album.md#162-präsentation--diskussion---100-punkte))
-- [ ] **Die sechs Leitfragen beantworten und eine Entscheidung mit einem Diagramm erklären:** Anforderungsentwicklung, wichtige Architekturentscheidung und ihr Grund, hergeleiteten Testfall, CR-Auswirkungen, KI-Einsatz samt verworfenem Vorschlag sowie die heutige Release-Entscheidung behandeln. ([PB §16.2](docs/task_description/Projektbeschreibung_Photo_Album.md#162-präsentation--diskussion---100-punkte))
-- [ ] **Das Gesamtprojekt erklären können:** Jede Person kann Fragen zu Anforderungen, Architektur und Qualitätsmaßnahmen des Gesamtprojekts beantworten. ([PB §16.2](docs/task_description/Projektbeschreibung_Photo_Album.md#162-präsentation--diskussion---100-punkte))
-- [ ] **Präsentation halten und PDF versionieren:** In Block 7 präsentieren und die PDF unter [docs/presentation/](docs/presentation/) ablegen. ([PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe); [PB §16.2](docs/task_description/Projektbeschreibung_Photo_Album.md#162-präsentation--diskussion---100-punkte))
+- **Präsentationsformat.** Vorgesehen waren zehn Minuten Vortrag, fünf Minuten Diskussion, höchstens acht Folien, eine Demo von höchstens 90 Sekunden und ein substanzieller Beitrag aller. Der Vortrag ging etwas über die zehn Minuten hinaus. Das Team zeigte ausführlich, wie es mit dem Kanban-Board und GitHub zusammenarbeitet. ([PB §16.2](docs/task_description/Projektbeschreibung_Photo_Album.md#162-präsentation--diskussion---100-punkte))
+- [x] **Die sechs Leitfragen beantworten und eine Entscheidung mit einem Diagramm erklären:** Anforderungsentwicklung, wichtige Architekturentscheidung und ihr Grund, hergeleiteten Testfall, CR-Auswirkungen, KI-Einsatz samt verworfenem Vorschlag sowie die heutige Release-Entscheidung behandeln. ([PB §16.2](docs/task_description/Projektbeschreibung_Photo_Album.md#162-präsentation--diskussion---100-punkte))
+- [x] **Fragen zum Gesamtprojekt beantworten.** In der Fragerunde nach dem Vortrag trugen alle fünf Teammitglieder zu den Antworten bei. ([PB §16.2](docs/task_description/Projektbeschreibung_Photo_Album.md#162-präsentation--diskussion---100-punkte))
+- [x] **Präsentation halten.** Das Team hat die ursprüngliche Fassung in der letzten Vorlesungsstunde vorgetragen. Der Vortrag wurde bewertet. Ana machte sich dazu Notizen. ([PB §16.2](docs/task_description/Projektbeschreibung_Photo_Album.md#162-präsentation--diskussion---100-punkte))
+- [x] **Aktualisierte Präsentation als PDF versionieren.** Die versionierte [Abgabefassung](docs/presentation/Abschlusspr%C3%A4sentation.pdf) präzisiert den Projektstand. ([PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe))
 
 #### 3. Repository für die finale Abgabe vorbereiten
 
 > **Dateien:** [README.md](README.md)
 
-- [ ] **[README.md](README.md) vervollständigen:** Zweck, Build, Run, Team und Versionen dokumentieren. ([PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe))
+- [x] **[README.md](README.md) vervollständigen:** Zweck, Build, Run, Team und Versionen dokumentieren. ([PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe))
 
 > **Dateien:** [REQUIREMENTS.md](REQUIREMENTS.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [docs/adr/](docs/adr/) · [docs/design/](docs/design/) · [TESTING.md](TESTING.md) · [CHANGE_REQUEST.md](CHANGE_REQUEST.md) · [docs/REFACTORING.md](docs/REFACTORING.md) · [AI_USAGE.md](AI_USAGE.md) · [RISK_ANALYSIS.md](RISK_ANALYSIS.md)
 
-- [ ] **Alle geforderten Fachdokumente bereitstellen:** [REQUIREMENTS.md](REQUIREMENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) mit [docs/adr/](docs/adr/) und [docs/design/](docs/design/), [TESTING.md](TESTING.md), [CHANGE_REQUEST.md](CHANGE_REQUEST.md), [docs/REFACTORING.md](docs/REFACTORING.md), [AI_USAGE.md](AI_USAGE.md) und [RISK_ANALYSIS.md](RISK_ANALYSIS.md) im Repository bereitstellen. ([PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe))
+- [x] **Alle geforderten Fachdokumente bereitstellen:** [REQUIREMENTS.md](REQUIREMENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) mit [docs/adr/](docs/adr/) und [docs/design/](docs/design/), [TESTING.md](TESTING.md), [CHANGE_REQUEST.md](CHANGE_REQUEST.md), [docs/REFACTORING.md](docs/REFACTORING.md), [AI_USAGE.md](AI_USAGE.md) und [RISK_ANALYSIS.md](RISK_ANALYSIS.md) im Repository bereitstellen. ([PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe))
 
-> **Dateien:** Quellcode-/Testdateien · Build-Konfiguration und Wrapper · CI-Konfiguration · gemeinsame `AGENTS.md` · [CHANGELOG.md](CHANGELOG.md) · verwendete KI-Konfigurationen.
+> **Dateien:** Quellcode-/Testdateien · Build-Konfiguration und Wrapper · CI-Konfiguration · gemeinsame `AGENTS.md` · [CHANGELOG.md](CHANGELOG.md) · [AI_USAGE.md](AI_USAGE.md).
 
-- [ ] **Quellcode, Tests und Konfigurationen versionieren:** Quellcode und Tests, Build-Konfiguration mit Wrapper, CI-Konfiguration, `AGENTS.md` und [CHANGELOG.md](CHANGELOG.md) sowie verwendete Prompts, Skills und Modellkonfigurationen im Repository bereitstellen. ([PB §9](docs/task_description/Projektbeschreibung_Photo_Album.md#9-implementierung-git-und-ci-block-4); [PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe))
+- [x] **Quellcode, Tests und Konfigurationen versionieren:** Quellcode und Tests, Build-Konfiguration mit Wrapper, CI-Konfiguration, `AGENTS.md` und [CHANGELOG.md](CHANGELOG.md) bereitstellen. Die verwendeten Arbeitsaufträge, Skills und bekannten Modellkennungen sind in [AI_USAGE.md](AI_USAGE.md) dokumentiert. ([PB §9](docs/task_description/Projektbeschreibung_Photo_Album.md#9-implementierung-git-und-ci-block-4); [PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe))
 
 > **Dateien:** [AI_USAGE.md](AI_USAGE.md) · gegebenenfalls separat verwendete Prompt-/Skill-Dateien.
 
-- [ ] **[AI_USAGE.md](AI_USAGE.md) auf Umfang und Pflichtangaben prüfen:** Mindestens drei substanzielle Fälle, empfohlen fünf mit je einem aus Block 2–6. Je Fall Aufgabe/Ziel und Block, Werkzeug/Modell soweit bekannt, versionierten Prompt oder Skill, Ergebnis, kritische Bewertung und begründete Entscheidung dokumentieren. Mindestens einen tatsächlichen Vorschlag begründet verwerfen. ([PB §13](docs/task_description/Projektbeschreibung_Photo_Album.md#13-einsatz-von-ki))
+- [x] **[AI_USAGE.md](AI_USAGE.md) auf Umfang und Pflichtangaben prüfen:** Mindestens drei substanzielle Fälle, empfohlen fünf mit je einem aus Block 2–6. Je Fall Aufgabe/Ziel und Block, Werkzeug/Modell soweit bekannt, versionierten Prompt oder Skill, Ergebnis, kritische Bewertung und begründete Entscheidung dokumentieren. Mindestens einen tatsächlichen Vorschlag begründet verwerfen. ([PB §13](docs/task_description/Projektbeschreibung_Photo_Album.md#13-einsatz-von-ki))
 
 > **Dateien:** Git-Historie und dokumentierte GitHub-PR-Reviews.
 
-- [ ] **Teambeiträge und Code Reviews nachweisen:** Substanzielle Beiträge aller Teammitglieder müssen in der Git-Historie nachvollziehbar sein; mindestens ein dokumentiertes Code Review je Person liegt vor. ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine); [PB §9](docs/task_description/Projektbeschreibung_Photo_Album.md#9-implementierung-git-und-ci-block-4))
+- [x] **Teambeiträge und Code Reviews nachweisen:** Substanzielle Beiträge aller Teammitglieder müssen in der Git-Historie nachvollziehbar sein; mindestens ein dokumentiertes Code Review je Person liegt vor. ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine); [PB §9](docs/task_description/Projektbeschreibung_Photo_Album.md#9-implementierung-git-und-ci-block-4))
+  - Beispiele für Beiträge sind die PRs von [Felix (#32)](https://github.com/felix-henry/photo-album-projekt/pull/32), [Alanur (#33)](https://github.com/felix-henry/photo-album-projekt/pull/33), [Moritz (#35)](https://github.com/felix-henry/photo-album-projekt/pull/35), [Pit (#41)](https://github.com/felix-henry/photo-album-projekt/pull/41) und [Alex (#46)](https://github.com/felix-henry/photo-album-projekt/pull/46).
+  - Dokumentierte Reviews liegen für [Felix](https://github.com/felix-henry/photo-album-projekt/pull/35#pullrequestreview-5950831569), [Alanur](https://github.com/felix-henry/photo-album-projekt/pull/35#pullrequestreview-5954635017), [Moritz](https://github.com/felix-henry/photo-album-projekt/pull/41#pullrequestreview-5976141049), [Pit](https://github.com/felix-henry/photo-album-projekt/pull/35#pullrequestreview-5960388406) und [Alex](https://github.com/felix-henry/photo-album-projekt/pull/35#pullrequestreview-5948155628) vor.
 
 #### Blockabschluss
 
 > **Reviewer:** Moritz, Alex, Alanur, Pit und Felix.
 > **Korrekturen und Abschlussarbeiten:** Alle.
 
-- [ ] **Abschlussstand für den Block-7-PR vorbereiten:** Kanban-Board und Sammel-Issue abgleichen, Aufgaben abhaken, Erledigt-Datum in der [Roadmap](ROADMAP.md) eintragen und den Stand auf den Arbeitsbranch pushen.
-- **Block 7 über PR, Review und grüne CI zusammenführen:** Nach vier Freigaben der anderen Teammitglieder und grüner CI nach `main` mergen. (Teamfestlegung)
-- **`block-7` und `final` setzen:** Beide Tags auf den Block-7-Merge-Commit setzen und auf GitHub pushen. `block-7` hält den Abschluss dieses Blocks fest. (Teamfestlegung)
+##### Abschlussreview im Block-7-PR
 
-Das [Abschlussreview](#abschlussreview-nach-block-7) prüft anschließend den Gesamtstand. Danach wird `final` auf den neuesten geprüften Commit auf `main` aktualisiert.
+Alle fünf prüfen vor dem Merge die Ergebnisse von Block 7 und den vollständigen Abgabestand aus den Blöcken 1–7. Jede Person hält Datum und Ergebnis im PR fest. Der PR-Autor dokumentiert seine Selbstprüfung als Kommentar. Die vier anderen erteilen die formalen Freigaben. Der [Review-Leitfaden](docs/review/BLOCK_REVIEW_GUIDE.md) gilt auch hier.
+
+- [x] **Vollständigkeit der Abgabe prüfen:** Funktionen, Fachdokumente, Nachweise, Präsentations-PDF und Versionen mit Projektbeschreibung und Roadmap abgleichen. Jeden Arbeitsschritt mit dem belegten Ergebnis abgleichen. ([PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe), [PB §18](docs/task_description/Projektbeschreibung_Photo_Album.md#18-checkliste-abgabe))
+- [x] **Konsistenz und Qualität des Gesamtprojekts prüfen:** Anforderungen, Architektur, Quellcode, Tests und Change Request auf Übereinstimmung prüfen. Kohäsion, Modularisierung, Verständlichkeit, Wartbarkeit und Codekonventionen berücksichtigen. Bekannte Einschränkungen in der [Risikoanalyse](RISK_ANALYSIS.md) festhalten. ([PB §16.1](docs/task_description/Projektbeschreibung_Photo_Album.md#161-projektartefakte--software---100-punkte), [PB §17](docs/task_description/Projektbeschreibung_Photo_Album.md#17-was-eine-sehr-gute-leistung-auszeichnet))
+- [x] **Befunde vor dem Merge klären:** Nötige Korrekturen im selben PR einarbeiten und die betroffenen Punkte erneut prüfen. Verbleibende Befunde mit Begründung im passenden Issue dokumentieren.
+  - Alex prüft im [Block-7-PR #49](https://github.com/felix-henry/photo-album-projekt/pull/49) die Korrektur für rein unsichtbare Albumnamen und Tags (ÄK6) sowie die Dokumentation der verbleibenden Unicode-Einschränkung (ÄK7). GitHub schließt [Issue #45](https://github.com/felix-henry/photo-album-projekt/issues/45) beim Merge automatisch.
+
+Die folgenden Haken bestätigen den im PR dokumentierten Abschlusscheck je Person.
+
+- [x] **Abschlussreview Moritz**
+- [x] **Abschlussreview Alex**
+- [x] **Abschlussreview Alanur**
+- [x] **Abschlussreview Pit**
+- [x] **Abschlussreview Felix**
+
+##### Merge und Abgabe
+
+- [x] **Abschlussstand vor dem Merge festhalten:** Kanban-Board, [Sammel-Issue #29](https://github.com/felix-henry/photo-album-projekt/issues/29) und Roadmap mit dem PR abgleichen. Erledigte Aufgaben abhaken, tatsächliches Erledigt-Datum eintragen und den Stand auf `block-7` pushen.
+- **Block-7-PR mergen:** Nach den fünf dokumentierten Abschlussprüfungen, vier PR-Freigaben und grüner CI den geprüften Stand nach `main` mergen.
+- **CI und Tags auf GitHub prüfen:** Die grüne CI für den Merge-Commit auf `main` prüfen. `block-7` und `final` auf diesen Commit setzen und pushen. Anschließend die Zuordnung aller Block- und Release-Tags sowie des Abgabetags auf GitHub kontrollieren. ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine), [PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe), Teamfestlegung)
 
 **Quellen:** [Projektbeschreibung](docs/task_description/Projektbeschreibung_Photo_Album.md) und die an den Punkten verlinkten Block-7-Folien.
-
-</details>
-
----
-
-### Abschlussreview nach Block 7
-
-**Ziel:** Das Team prüft nach dem Block-7-Merge den vollständigen Abgabestand auf Vollständigkeit, Konsistenz und Qualität. Nach der Prüfung und gegebenenfalls eingearbeiteten Korrekturen wird `final` auf den neuesten geprüften Commit auf `main` gesetzt. (Teamfestlegung)
-
-<details>
-<summary>Prüfung und Freigabe der finalen Abgabe</summary>
-
-> **Reviewer:** Moritz, Alex, Alanur, Pit und Felix – jeder prüft das Gesamtprojekt.
-> **Koordination:** Felix.
-> **Korrekturen:** Jeweiliger Blockbearbeiter; bei Block 1 und 7 gemeinsam.
-> **Dateien:** Vollständiger Repository-Stand einschließlich aller Dokumente und Nachweise aus den Blöcken 1–7.
-> **Nachweise:** Fünf dokumentierte Abschlussprüfungen mit Datum und Ergebnis; bei Korrekturen zugehörige PRs mit vier Freigaben und grüner CI; die geforderten Git-Tags.
-
-#### Gemeinsamer Prüfumfang
-
-- [ ] **Abgabe vollständig gegen Projektbeschreibung und ROADMAP prüfen:** Den tatsächlichen Repository-Stand Punkt für Punkt mit den geforderten Funktionen, Dokumentinhalten, Mindestmengen, Nachweisen und Versionen abgleichen. Offene ROADMAP-Punkte mit dem nachgewiesenen Stand vergleichen. ([PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe); [PB §18](docs/task_description/Projektbeschreibung_Photo_Album.md#18-checkliste-abgabe); Projektfestlegung)
-- [ ] **Konsistenz und Qualität des Gesamtprojekts prüfen:** Anforderungen, Architektur, Quellcode, Tests und Change Request aufeinander abstimmen. Kohäsion, Codeverständlichkeit, Wartbarkeit, Modularisierung und Codekonventionen ausdrücklich prüfen. Bekannte Schwächen und Grenzen der Lösung in [RISK_ANALYSIS.md](RISK_ANALYSIS.md) benennen. ([PB §16.1](docs/task_description/Projektbeschreibung_Photo_Album.md#161-projektartefakte--software---100-punkte); [PB §17](docs/task_description/Projektbeschreibung_Photo_Album.md#17-was-eine-sehr-gute-leistung-auszeichnet))
-- [ ] **Befunde bearbeiten und Änderungen erneut reviewen:** Fehlende oder fehlerhafte Punkte im jeweiligen Sammel-Issue festhalten, Korrekturen zuordnen und geänderte Punkte erneut prüfen. Verbleibende Lücken und Schwächen transparent dokumentieren. Jeder Reviewer dokumentiert seine Prüfung des abschließenden Stands. (Projektfestlegung)
-
-#### Persönliche Abschlussreviews
-
-Jeder prüft den vollständigen Abgabestand anhand der obigen Punkte, dokumentiert Datum und Ergebnis im [Abschlussreview-Issue #30](https://github.com/felix-henry/photo-album-projekt/issues/30) und prüft spätere Korrekturen an seinen Befunden erneut. Die Haken bestätigen die Prüfung des abschließenden Stands. Felix dokumentiert seine eigene Prüfung ebenfalls; die vier erforderlichen Freigaben für Korrektur-PRs kommen von den anderen Teammitgliedern. (Teamfestlegung)
-
-- [ ] **Abschlussreview Moritz:** Prüfung mit Datum und Ergebnis dokumentiert. (Projektfestlegung)
-- [ ] **Abschlussreview Alex:** Prüfung mit Datum und Ergebnis dokumentiert. (Projektfestlegung)
-- [ ] **Abschlussreview Alanur:** Prüfung mit Datum und Ergebnis dokumentiert. (Projektfestlegung)
-- [ ] **Abschlussreview Pit:** Prüfung mit Datum und Ergebnis dokumentiert. (Projektfestlegung)
-- [ ] **Abschlussreview Felix:** Prüfung mit Datum und Ergebnis dokumentiert. (Projektfestlegung)
-
-#### Abgabe nach den fünf Abschlussreviews
-
-> **Git-Maintenance:** Felix.
-
-- [ ] **Abschlussstand und Korrekturen vorbereiten:** Kanban-Board, Sammel-Issues und Roadmap mit den Abschlussreviews abgleichen. Aufgaben und Erledigt-Daten vor einem Korrektur-PR aktualisieren und auf den Arbeitsbranch pushen. (Teamfestlegung)
-- **Korrekturen über PR, Review und grüne CI zusammenführen:** Änderungen aus dem Abschlussreview nach vier Freigaben der anderen Teammitglieder und grüner CI nach `main` übernehmen. ([PB §9](docs/task_description/Projektbeschreibung_Photo_Album.md#9-implementierung-git-und-ci-block-4); Projektfestlegung)
-- **Erforderliche Tags prüfen und `final` aktualisieren:** `block-1` bis `block-7`, `v0.1.0`, `v1.0.0` und `v1.1.0` prüfen. Nach den fünf Abschlussreviews und dem Merge aller Korrekturen den bestehenden Tag `final` auf den neuesten geprüften Commit auf `main` setzen und den Remote-Tag gezielt ersetzen. Die Zuordnung auf GitHub kontrollieren. `final` ist die verbindliche Abgabe, laut Projektbeschreibung spätestens am **23. November**. ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine); [PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe); Teamfestlegung)
 
 </details>
 
@@ -588,13 +567,13 @@ Jeder prüft den vollständigen Abgabestand anhand der obigen Punkte, dokumentie
 ## Übergreifende Regeln und Termine
 
 <details>
-<summary>Vorgaben der Projektbeschreibung anzeigen</summary>
+<summary>Vorgaben und Teamfestlegungen anzeigen</summary>
 
-- **Zwischenstände und Abgabe:** Jeder Block endet mit einem prüfbaren Zwischenstand im Repository. PB §3 schlägt die Blocktags für den Vorabend des Folgeblocks vor. Die Tagstände werden bewertet; spätere Verbesserungen zählen, wenn sie bis `final` vorliegen. `final` ist spätestens am 23. November abzugeben. ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine))
-- **Versionen:** `v0.1.0` nach Block 4, `v1.0.0` nach den Tests in Block 5 und `v1.1.0` nach dem CR in Block 6. Die Projektversion in `pom.xml` entspricht vor dem jeweiligen Merge der Release-Version; README und [CHANGELOG.md](CHANGELOG.md) werden mitgeführt. ([PB §9](docs/task_description/Projektbeschreibung_Photo_Album.md#9-implementierung-git-und-ci-block-4); Teamfestlegung)
-- **KI-Dokumentation:** Mindestens drei substanzielle Einsatzfälle insgesamt, empfohlen fünf mit je einem aus Block 2–6. Aufgabe/Ziel, Werkzeug/Modell samt versioniertem Prompt oder Skill, Ergebnis, kritische Bewertung und begründete Entscheidung dokumentieren. Mindestens einen tatsächlichen Vorschlag begründet verwerfen; Coding-Agent-PRs erhalten `ai-assisted` und denselben Review-Prozess. ([PB §13](docs/task_description/Projektbeschreibung_Photo_Album.md#13-einsatz-von-ki))
-- **Zusammenarbeit und Mitarbeit:** Alle tragen nachvollziehbar und substanziell bei; die Git-Historie ist Teil der Bewertung. Aktive Beteiligung in der Vorlesung gehört ebenfalls zur Aufgabe. ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine); [PB §17](docs/task_description/Projektbeschreibung_Photo_Album.md#17-was-eine-sehr-gute-leistung-auszeichnet); [PB §18](docs/task_description/Projektbeschreibung_Photo_Album.md#18-checkliste-abgabe))
-- **Qualität und Bewertung:** Eine kleine, zuverlässige und verständliche Anwendung mit testbaren Anforderungen, begründetem Entwurf und systematischen Tests entwickeln. Bewertet werden Projektartefakte/Software mit 50 %, Präsentation mit 30 % und aktive Mitarbeit mit 20 %. ([PB §16](docs/task_description/Projektbeschreibung_Photo_Album.md#16-bewertung); [PB §17](docs/task_description/Projektbeschreibung_Photo_Album.md#17-was-eine-sehr-gute-leistung-auszeichnet))
+- **Zwischenstände und Abgabe.** Jeder Block endet mit einem prüfbaren Stand im Repository. PB §3 empfiehlt den Vorabend des Folgeblocks für die Zwischenstände. Bewertet wird der Stand des jeweiligen Tags. Spätere Verbesserungen fließen in die Endbewertung ein, wenn sie in `final` enthalten sind. ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine))
+- **Versionen.** Die Releases folgen Semantic Versioning und erhalten einen Git-Tag mit Eintrag im [CHANGELOG.md](CHANGELOG.md). `v0.1.0` gehört zu Block 4, `v1.0.0` zur getesteten Pflichtfunktionalität am Ende von Block 5 und `v1.1.0` zum umgesetzten Change Request in Block 6. Vor dem jeweiligen Merge gleicht das Team `pom.xml`, README und Changelog ab. ([PB §9](docs/task_description/Projektbeschreibung_Photo_Album.md#9-implementierung-git-und-ci-block-4), Teamfestlegung)
+- **KI-Dokumentation.** Mindestens drei substanzielle Fälle in [AI_USAGE.md](AI_USAGE.md) dokumentieren. Empfohlen sind fünf, je einer aus Block 2–6. Pro Fall Aufgabe und Block, Werkzeug und Modellkennung soweit bekannt, versionierten Prompt oder Skill, Ergebnis, kritische Bewertung und begründete Entscheidung angeben. Mindestens einen begründet verworfenen Vorschlag festhalten. Coding-Agent-PRs erhalten `ai-assisted` und durchlaufen denselben Review-Prozess. ([PB §13](docs/task_description/Projektbeschreibung_Photo_Album.md#13-einsatz-von-ki))
+- **Zusammenarbeit und Mitarbeit.** Alle tragen nachvollziehbar und substanziell bei. Die Git-Historie fließt in die Bewertung ein. Jede Person dokumentiert mindestens ein Code Review und beteiligt sich aktiv an der Vorlesung. ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine), [PB §9](docs/task_description/Projektbeschreibung_Photo_Album.md#9-implementierung-git-und-ci-block-4), [PB §17](docs/task_description/Projektbeschreibung_Photo_Album.md#17-was-eine-sehr-gute-leistung-auszeichnet))
+- **Qualität und Bewertung.** Eine kleine, zuverlässige und verständliche Anwendung mit testbaren Anforderungen, begründetem Entwurf und systematischen Tests entwickeln. Projektartefakte und Software zählen 50 %, die Abschlusspräsentation einschließlich Diskussion 30 % und die aktive Mitarbeit 20 %. ([PB §16](docs/task_description/Projektbeschreibung_Photo_Album.md#16-bewertung), [PB §17](docs/task_description/Projektbeschreibung_Photo_Album.md#17-was-eine-sehr-gute-leistung-auszeichnet))
 
 </details>
 
@@ -603,11 +582,15 @@ Jeder prüft den vollständigen Abgabestand anhand der obigen Punkte, dokumentie
 <details>
 <summary>Grundlage und Auslegungen anzeigen</summary>
 
-**Stand 27.10.2026:** Grundlage der Arbeitspunkte ab Block 3 ist die [Projektbeschreibung](docs/task_description/Projektbeschreibung_Photo_Album.md). Block 3–7 enthalten zusätzlich die gemeinsam ausgewählten Folienaufträge und Projektfestlegungen, darunter KI als Won’t, Maven und Dependabot. Zuständigkeiten und die Klappbereiche dienen der Organisation; sie sind keine zusätzlichen Anforderungen der Projektbeschreibung.
+Die [Projektbeschreibung](docs/task_description/Projektbeschreibung_Photo_Album.md) bildet die Grundlage der Roadmap. Die verlinkten Folien ergänzen die Arbeitsschritte. Das Team hat Maven und Dependabot gewählt und belässt die KI-Funktion beim Entwurf.
 
-- **Blackbox-Verfahren:** Die Meilensteintabelle nennt für Block 5 zwei Verfahren; §10 fordert mindestens eines und empfiehlt zwei. Der Plan enthält deshalb zwei. ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine); [PB §10](docs/task_description/Projektbeschreibung_Photo_Album.md#10-testing-und-qualitätssicherung-block-5-und-6))
-- **KI-Entwurf und Evaluation:** §8 fordert den Entwurf mit Port, Adapter und Guardrails; nur die Umsetzung ist freiwillig. §10 verlangt ein Evaluation Set auch für eine nur entworfene KI-Funktion. Das Set bleibt Pflicht; die Kennzeichnung „optional“ im Block-5-Checkpoint wird nicht übernommen. ([PB §8](docs/task_description/Projektbeschreibung_Photo_Album.md#8-architektur-und-entwurf-block-3); [PB §10](docs/task_description/Projektbeschreibung_Photo_Album.md#10-testing-und-qualitätssicherung-block-5-und-6); [Block 5, S. 27–28](docs/lecture_slides/Block_5_Testen_Blackbox.pdf#page=27))
-- **Change Request:** Die konkreten CR-Funktionen aus den Folien bleiben Beispiele. Dokumentiert und analysiert wird der tatsächlich gestellte CR mit eindeutigen Unterpunkten wie `CR-1.1`. Erst nach der Impact Analysis folgt die Umsetzung; Release `v1.1.0` ist bis Block 7 vorgesehen. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6); [Block 6, S. 11–12](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=11))
-- **Block-7- und Abgabetag:** Nach Block 7 werden `block-7` und `final` auf dessen Merge-Commit gesetzt. Nach dem Abschlussreview wird `final` auf den neuesten geprüften Commit auf `main` aktualisiert. Diese Reihenfolge und der zusätzliche Blocktag sind Teamfestlegungen. ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine); [PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe); Teamfestlegung)
+- **Blackbox-Verfahren.** §10 fordert mindestens ein dokumentiertes Verfahren und empfiehlt zwei. Block 5 folgt der Meilensteintabelle und dokumentiert zwei Verfahren. ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine), [PB §10](docs/task_description/Projektbeschreibung_Photo_Album.md#10-testing-und-qualitätssicherung-block-5-und-6))
+- **KI-Entwurf und Evaluation.** §8 fordert den Entwurf mit Port, Adapter und Guardrails. Die Umsetzung ist freiwillig. Für das Evaluation Set gilt §10, der es bereits für den Entwurf fordert. Der Checkpoint in Block 5 führt es als optional auf. ([PB §8](docs/task_description/Projektbeschreibung_Photo_Album.md#8-architektur-und-entwurf-block-3), [PB §10](docs/task_description/Projektbeschreibung_Photo_Album.md#10-testing-und-qualitätssicherung-block-5-und-6), [Block 5, PDF-Seiten 27–28](docs/lecture_slides/Block_5_Testen_Blackbox.pdf#page=27))
+- **Change Request.** Die Folien enthalten Beispiele. Die [Impact Analysis](CHANGE_REQUEST.md) behandelt den tatsächlich gestellten CR mit eindeutigen Unterpunkten wie `CR-1.1`. Die Analyse steht vor der Umsetzung. Der Release-Tag `v1.1.0` für den umgesetzten CR liegt vor. ([PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6), [Block 6, PDF-Seite 11](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=11))
+- **Block-7- und Abgabetag.** `final` bezeichnet den verbindlichen Abgabestand. Nach dem [Abschlussreview im Block-7-PR](#abschlussreview-im-block-7-pr), dem Merge und grüner CI auf `main` setzt das Team `block-7` und `final` auf denselben geprüften Merge-Commit. ([PB §3](docs/task_description/Projektbeschreibung_Photo_Album.md#3-organisation-und-meilensteine), [PB §15](docs/task_description/Projektbeschreibung_Photo_Album.md#15-abgabe), Teamfestlegung)
+
+### Abgabetermin
+
+Der Tag `final` muss spätestens am **7. Dezember 2026** auf GitHub vorliegen. ([Block 7, PDF-Seite 17](docs/lecture_slides/Block_7_Management_und_Abschlusspraesentationen_final.pdf#page=17))
 
 </details>

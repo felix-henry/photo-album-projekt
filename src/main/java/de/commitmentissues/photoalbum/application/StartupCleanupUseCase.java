@@ -40,10 +40,9 @@ public class StartupCleanupUseCase {
         }
         Set<PhotoId> photosInAlbums = DueEntryCleanup.photosInAlbums(all);
         removeDuplicates(trash, photosInAlbums);
-        DueEntryCleanup.run(trash, photosInAlbums, photoStorage, now);
         try {
-            trashRepository.save(trash);
-            deleteOrphans(photosInAlbums, trash);
+            Trash saved = DueEntryCleanup.run(trash, photosInAlbums, trashRepository, photoStorage, now);
+            deleteOrphans(photosInAlbums, saved);
         } catch (StorageException e) {
             // Siehe Javadoc: Beim nächsten Start läuft die Bereinigung erneut.
         }

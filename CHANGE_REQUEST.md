@@ -2,7 +2,7 @@
 
 Stand: 22.11.2026, `block-6`, vor jeder CR-Codeänderung. Grundlage sind [PB §11](docs/task_description/Projektbeschreibung_Photo_Album.md#11-change-request-block-6) und [Block 6, S. 11–12](docs/lecture_slides/Block_6_Whitebox_Wartung_Change_Request_final.pdf#page=11). Sammel-Issue: [#28](https://github.com/felix-henry/photo-album-projekt/issues/28).
 
-Vorschläge des Bearbeiters sind als **Vorschlag** gekennzeichnet. Die Fragen F-1 bis F-5 hat das Team am 22.11.2026 beantwortet; die Entscheidungen stehen in [Abschnitt 9](#9-entscheidungen-zu-den-offenen-fragen). Was dort als Annahme steht, wird im Review bestätigt.
+Vorschläge des Bearbeiters sind als **Vorschlag** gekennzeichnet. Die Fragen F-1 bis F-5 hat das Team am 22.11.2026 beantwortet. Die Entscheidungen stehen in [Abschnitt 9](#9-entscheidungen-zu-den-offenen-fragen).
 
 ## 1. Der Change Request
 
@@ -188,11 +188,11 @@ Jeder Schritt endet mit grünem `.\mvnw.cmd verify` und einem eigenen Commit. Re
 
 ## 9. Entscheidungen zu den offenen Fragen
 
-Felix hat die Fragen am 22.11.2026 im Teamchat beantwortet; die übrigen Teammitglieder bestätigen sie im Review.
+Felix hat die Fragen am 22.11.2026 im Teamchat beantwortet und F-1 später im Review bestätigt.
 
 | ID | Frage | Entscheidung |
 | --- | --- | --- |
-| F-1 | Entsteht beim Entfernen eines Fotos, das noch in einem anderen Album liegt, ein Papierkorbeintrag? | **Annahme:** nein. Das Album verliert nur seinen Verweis; das Foto bleibt in den anderen Alben und lässt sich dort einzeln entfernen. In den Papierkorb kommt es erst, wenn es in keinem Album mehr liegt (CR-1.2). Folgt aus F-2, im Review zu bestätigen. |
+| F-1 | Entsteht beim Entfernen eines Fotos, das noch in einem anderen Album liegt, ein Papierkorbeintrag? | **Entschieden:** Das Album verliert nur seinen Verweis. Das Foto bleibt in den anderen Alben und wandert erst beim Entfernen aus dem letzten aktiven Album in den Papierkorb (CR-1.2). [Bestätigung im Review von PR #46](https://github.com/felix-henry/photo-album-projekt/pull/46#pullrequestreview-6100429800) |
 | F-2 | Wie kommt ein Foto in ein zweites Album? | **Entschieden:** kein eigener Knopf. Dateiinhaltsgleiche Bilder haben ein zentral gespeichertes Original, die Alben enthalten nur Verweise darauf. Ein bytegleicher Import wird deshalb mit dem vorhandenen Foto verknüpft (FA-11). |
 | F-3 | Wie werden Tags gespeichert und gefiltert? | **Entschieden:** immer in Kleinbuchstaben, ohne äußere Leerzeichen (A-13). |
 | F-4 | Was passiert mit einem Import, der bytegleich zu einem Foto ist, das nur noch im Papierkorb liegt? | **Entschieden:** Das neue Foto kommt ins Album, der Eintrag im Papierkorb bleibt unverändert (AK-11.6). |

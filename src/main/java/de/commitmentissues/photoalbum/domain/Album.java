@@ -18,12 +18,12 @@ public class Album {
     private final List<Photo> photos = new ArrayList<>();
 
     public Album(String name) {
-        this(AlbumId.newId(), name);
+        this(AlbumId.newId(), checkName(name));
     }
 
     private Album(AlbumId id, String name) {
         this.id = Objects.requireNonNull(id, "id");
-        this.name = checkName(name);
+        this.name = name;
     }
 
     /**
@@ -35,10 +35,10 @@ public class Album {
 
     /**
      * Stellt ein gespeichertes Album mit seiner bisherigen ID und seinen Fotos wieder her.
-     * Namensregel, Duplikatverbot und Höchstzahl gelten auch hier.
+     * Bisher zulässige rein unsichtbare Namen bleiben beim Lesen erhalten (A-02).
      */
     public static Album restore(AlbumId id, String name, List<Photo> photos) {
-        Album album = new Album(id, name);
+        Album album = new Album(id, checkName(name, true));
         photos.forEach(album::addPhoto);
         return album;
     }
@@ -97,13 +97,16 @@ public class Album {
     }
 
     static String checkName(String name) {
+        return checkName(name, false);
+    }
+
+    private static String checkName(String name, boolean allowInvisibleName) {
         Objects.requireNonNull(name, "name");
         String stripped = name.strip();
-        int length = TextLength.count(stripped);
-        if (length == 0) {
+        if (stripped.isEmpty() || (!allowInvisibleName && !TextLength.hasVisibleCharacter(stripped))) {
             throw new DomainException(Violation.ALBUM_NAME_EMPTY);
         }
-        if (length > MAX_NAME_LENGTH) {
+        if (TextLength.count(stripped) > MAX_NAME_LENGTH) {
             throw new DomainException(Violation.ALBUM_NAME_TOO_LONG);
         }
         return stripped;
