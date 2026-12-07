@@ -76,7 +76,7 @@ public class RestoreTrashEntryUseCase {
             return Result.failure("Der Eintrag wurde nicht gefunden.");
         }
         boolean expired = entry.isDue(now);
-        cleanUpDueEntries(trash, all, now);
+        trash = cleanUpDueEntries(trash, all, now);
         if (expired) {
             return Result.failure(EXPIRED);
         }
@@ -92,15 +92,15 @@ public class RestoreTrashEntryUseCase {
         return saveAlbumThenTrash(target, entry, trash);
     }
 
-    private void cleanUpDueEntries(Trash trash, List<Album> all, Instant now) {
+    private Trash cleanUpDueEntries(Trash trash, List<Album> all, Instant now) {
         if (trash.dueEntries(now).isEmpty()) {
-            return;
+            return trash;
         }
         try {
-            DueEntryCleanup.run(trash, DueEntryCleanup.photosInAlbums(all), photoStorage, now);
-            trashRepository.save(trash);
+            return DueEntryCleanup.run(trash, DueEntryCleanup.photosInAlbums(all), trashRepository, photoStorage, now);
         } catch (StorageException e) {
-            // Nicht bereinigte Einträge bleiben gesperrt und werden später erneut bereinigt (A-10).
+            // Scheitert das Speichern vor dem Löschen, bleiben die fälligen Einträge gesperrt (A-10).
+            return trash;
         }
     }
 

@@ -32,23 +32,22 @@ public class ListTrashUseCase {
         } catch (StorageException e) {
             return Result.failure("Der Papierkorb konnte nicht geladen werden.");
         }
-        cleanUpDueEntries(trash, now);
-        return Result.success(trash.getEntries().stream().map(entry -> TrashEntrySummary.of(entry, now)).toList());
+        Trash saved = cleanUpDueEntries(trash, now);
+        return Result.success(saved.getEntries().stream().map(entry -> TrashEntrySummary.of(entry, now)).toList());
     }
 
     /**
-     * Scheitert die Bereinigung, bleiben die fälligen Einträge im Papierkorb und gesperrt (AK-SR01.6). Sie
-     * wird beim nächsten Öffnen, vor einer Wiederherstellung und beim Start wiederholt (A-10).
+     * Scheitert das Speichern vor dem Löschen der Kopien, bleiben die fälligen Einträge gesperrt (AK-SR01.6).
      */
-    private void cleanUpDueEntries(Trash trash, Instant now) {
+    private Trash cleanUpDueEntries(Trash trash, Instant now) {
         if (trash.dueEntries(now).isEmpty()) {
-            return;
+            return trash;
         }
         try {
-            DueEntryCleanup.run(trash, DueEntryCleanup.photosInAlbums(albums.findAll()), photoStorage, now);
-            trashRepository.save(trash);
+            return DueEntryCleanup.run(trash, DueEntryCleanup.photosInAlbums(albums.findAll()), trashRepository,
+                    photoStorage, now);
         } catch (StorageException e) {
-            // Siehe Javadoc: Die Bereinigung wird später wiederholt.
+            return trash;
         }
     }
 }

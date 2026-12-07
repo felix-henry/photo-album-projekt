@@ -4,11 +4,12 @@ Alle wichtigen Änderungen am Photo Album stehen in dieser Datei. Das Format fol
 
 ## Projektabgabe (Block 7, `final`) – 2026-12-07
 
-Die Projektversion bleibt `1.1.0`. Der Tag [`v1.1.0`](https://github.com/felix-henry/photo-album-projekt/tree/v1.1.0) kennzeichnet den Release aus Block 6. Der Tag `final` kennzeichnet den Abgabestand einschließlich der folgenden Korrektur. Beide Stände bauen ein `photo-album-1.1.0.jar`. Für die Zuordnung zählt der Git-Tag, von dem das JAR gebaut wurde.
+Die Projektversion bleibt `1.1.0`. Der Tag [`v1.1.0`](https://github.com/felix-henry/photo-album-projekt/tree/v1.1.0) kennzeichnet den Release aus Block 6. Der Tag `final` kennzeichnet den Abgabestand einschließlich der folgenden Korrekturen. Beide Stände bauen ein `photo-album-1.1.0.jar`. Für die Zuordnung zählt der Git-Tag, von dem das JAR gebaut wurde.
 
 ### Behoben
 
 - Die App lehnt neu eingegebene Albumnamen und Tags aus rein unsichtbaren Leerraum-, Steuer- oder Formatzeichen ab. Gespeicherte Altwerte bleiben lesbar und bearbeitbar. [#45](https://github.com/felix-henry/photo-album-projekt/issues/45)
+- Der Papierkorb bleibt lesbar, wenn das Speichern bei der automatischen Fristbereinigung fehlschlägt. [#29](https://github.com/felix-henry/photo-album-projekt/issues/29)
 
 ### Geändert
 

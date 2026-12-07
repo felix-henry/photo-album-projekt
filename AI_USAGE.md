@@ -161,3 +161,5 @@ Sichere geändertes und vorhandenes Verhalten mit Tests ab, die den Akzeptanzkri
 ```text
 Arbeite die lokal machbaren Punkte der ROADMAP für Block 7 ab. Committe nichts und berichte, was du erledigt hast. Die bisherige Präsentation liegt in docs/presentation/.
 ```
+
+**Abschlussprüfung.** Auf den Auftrag, das Repository als Ganzes auf Qualität und Konsistenz zu prüfen, fand Codex eine falsche Schreibreihenfolge bei der Fristbereinigung. Die grüne CI deckte den konkreten Schreibfehler nicht ab. Der Befund ließ sich mit echten Dateiadaptern und einem simulierten Schreibfehler in drei Abläufen reproduzieren. Wir haben die sichere Schreibreihenfolge des manuellen Löschens für die Fristbereinigung übernommen und den Fall als [Regressionstest](TESTING.md#44-regressionstests-für-change-request-und-refactoring-block-6) abgesichert.

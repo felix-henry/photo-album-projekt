@@ -61,8 +61,7 @@ public class Trash {
     }
 
     /**
-     * Nennt die fälligen Einträge, ohne sie zu entfernen (A-10). Entfernt werden sie erst über
-     * {@link #remove}, nachdem ihre App-Kopien gelöscht sind.
+     * Nennt die fälligen Einträge, ohne sie zu entfernen (A-10).
      */
     public List<TrashEntry> dueEntries(Instant now) {
         return entries.stream().filter(entry -> entry.isDue(now)).toList();

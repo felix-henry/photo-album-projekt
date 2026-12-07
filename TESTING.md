@@ -85,7 +85,7 @@ Jeder automatisierte Test mit AK-Bezug nennt seine AK-ID am Anfang von `@Display
 | AK-SR01.2 | Szenario aus dem AK | `DeletePermanentlyUseCaseTest.keepsPhotoWhenDeletionFails` |
 | AK-SR01.3 | Grenzwertanalyse | `ListTrashUseCaseTest.removesDueEntriesBeforeShowing`<br>`StartupCleanupUseCaseTest.removesDueEntries`<br>`TrashEntryTest.isDueAfterExactlyThirtyTimesTwentyFourHours`<br>`TrashTest.listsOnlyDueEntries` |
 | AK-SR01.4 | Szenario aus dem AK | `DeletePermanentlyUseCaseTest.reportsPartialSuccessForTile`<br>`TrashTest.keepsPhotosThatWereNotDeleted` |
-| AK-SR01.6 | Grenzwertanalyse | `ListTrashUseCaseTest.keepsDueEntryWhenCopyCannotBeDeleted`<br>`RestoreTrashEntryUseCaseTest.refusesDueEntryAndCleansItUp`<br>`RestoreTrashEntryUseCaseTest.keepsDueEntryBlockedWhenCleanupFails`<br>`StartupCleanupUseCaseTest.keepsDueEntryWhoseCopyCannotBeDeleted`<br>`TrashEntryTest.isNotDueOneSecondBeforeDeadline`<br>`TrashTest.refusesDueEntry` |
+| AK-SR01.6 | Grenzwertanalyse und Regressionstest | `ListTrashUseCaseTest.keepsDueEntryWhenCopyCannotBeDeleted`<br>`RestoreTrashEntryUseCaseTest.refusesDueEntryAndCleansItUp`<br>`RestoreTrashEntryUseCaseTest.keepsDueEntryBlockedWhenCleanupFails`<br>`StartupCleanupUseCaseTest.keepsDueEntryWhoseCopyCannotBeDeleted`<br>`TrashEntryTest.isNotDueOneSecondBeforeDeadline`<br>`TrashTest.refusesDueEntry`<br>`PersistenceIntegrationTest.preservesTrashWhenDueCleanupCannotBeSaved` |
 
 Akzeptanzkriterien aus CR-1 (`v1.1.0`, Abschnitt 4.4):
 
@@ -226,6 +226,8 @@ Das Refactoring (`AlbumLookup`, `Album.findPhoto`, [docs/REFACTORING.md](docs/RE
 | Neu | 38 Tests für CR-1: `PhotoTagTest`, `EditPhotoTagsUseCaseTest`, `SharedPhotoUseCaseTest`, `PhotoCatalogTest` (Fotoverzeichnis und Migration von `v1.0.0`) und `PersistenceIntegrationTest.sharedPhotoSurvivesRemovalFromOneAlbum`. Vorher kamen in Block 6 die drei Domänentests aus Abschnitt 8.1 hinzu. |
 
 Die Migration von `v1.0.0` prüfen `PhotoCatalogTest.migratesAlbumFileOfVersionOne` und `PhotoCatalogTest.readsTrashFileOfVersionOne` mit Dateien im alten Format (Risiko [R-01](RISK_ANALYSIS.md#risiken-und-maßnahmen)).
+
+**Fristbereinigung (Block 7).** `PersistenceIntegrationTest.preservesTrashWhenDueCleanupCannotBeSaved` simuliert bei drei Auslösern einen Schreibfehler: beim Start, beim Öffnen des Papierkorbs und vor dem Wiederherstellen. Neue Dateiadapter müssen beide Einträge samt Kopien vorfinden. Nach einem erfolgreichen erneuten Versuch lässt sich der jüngere Eintrag mit seinem Bild wiederherstellen.
 
 #### Migrations- und Rollback-Probelauf (Block 7)
 
@@ -375,20 +377,20 @@ Der Test erzeugt beim ersten Lauf den Datensatz unter `target/performance-datase
 | Alanur | macOS 27.2.1 | Apple M1 Pro (10 Threads) | 32,0 GiB | 21.0.12.1 | 327 ms | 52 / 52 ms | bestanden |
 | Felix | Windows 11 Pro | AMD Ryzen 5 PRO 230 (12 Threads) | 15,3 GiB | 21.0.12.1 | 164 ms | 87 / 90 ms | bestanden |
 
-NFA-03 ist auf allen fünf Laptops erfüllt. Der langsamste Wert liegt bei 327 ms (erstes Öffnen bei Alanur), also bei rund einem Drittel der Grenze. Einschließlich des Zeichnens durch Swing waren bei Felix in einem zusätzlichen Durchlauf mit 100 Fotos Fotoanzahl, erstes Bild und der aktive Knopf „Nächstes Foto“ nach 563 ms sichtbar.
+Der Ladepfad lag auf allen fünf Laptops unter einer Sekunde. Der langsamste Wert betrug 327 ms beim ersten Öffnen auf Alanurs Laptop. Die sichtbare Anzeige einschließlich Swing und die Möglichkeit zum Weiterblättern wurden bei Felix zusätzlich geprüft: Fotoanzahl, erstes Bild und der aktive Knopf „Nächstes Foto“ waren nach 563 ms sichtbar. Dieser Teil von AK-N03.1 ist für einen Laptop belegt.
 
 ## 8. Coverage mit JaCoCo
 
-JaCoCo läuft bei `./mvnw verify` mit. Der Bericht liegt unter `target/site/jacoco/index.html` und in der CI als Artefakt `jacoco-report`. Die Tabelle zeigt den Abgabestand mit 293 Tests ohne Performance-Messung, auf ganze Prozent gerundet. In Klammern stehen abweichende Werte aus Block 5 mit 231 Tests.
+JaCoCo läuft bei `./mvnw verify` mit. Der Bericht liegt unter `target/site/jacoco/index.html` und in der CI als Artefakt `jacoco-report`. Die Tabelle zeigt den Abgabestand mit 297 Tests ohne Performance-Messung, auf ganze Prozent gerundet. In Klammern stehen abweichende Werte aus Block 5 mit 231 Tests.
 
 | Schicht | Anweisungen | Zweige | Zeilen |
 | --- | ---: | ---: | ---: |
 | `domain` | 98 % (96 %) | 100 % (92 %) | 100 % (98 %) |
-| `application` | 97 % (96 %) | 92 % (91 %) | 97 % (96 %) |
+| `application` | 97 % (96 %) | 92 % (91 %) | 98 % (96 %) |
 | `infrastructure` | 92 % (91 %) | 81 % (76 %) | 91 % (90 %) |
 | `ui` | 8 % (9 %) | 10 % (11 %) | 8 % (9 %) |
 | `Main` | 0 % | – | 0 % |
-| gesamt | 60 % (57 %) | 64 % (59 %) | 64 % (62 %) |
+| gesamt | 60 % (57 %) | 65 % (59 %) | 64 % (62 %) |
 
 **Interpretation je Schicht.** Domäne und Use Cases tragen alle Geschäftsregeln und sind fast vollständig abgedeckt, wie NFA-05 es verlangt. Die in Block 5 fehlenden Zweige der Domäne waren Abwehrprüfungen; seit Block 6 sind sie getestet (Abschnitt 8.1). In der Infrastruktur fehlen Zweige beim Lesen beschädigter Dateien: Die Prüfung auf fehlende Felder in `TrashEntryFile` ist nur für einen Teil der Felder getestet. Die Oberfläche ist kaum abgedeckt, weil ihre Fenster einen Bildschirm brauchen, den die CI nicht hat; mit Tags und Filter in `AlbumWindow` ist ihr Anteil weiter leicht gesunken. Die Logik dafür liegt deshalb in `EditPhotoTagsUseCase` und `OpenAlbumUseCase` und ist dort getestet. Abgedeckt sind dort nur `ImageBuffer`, `ImageDecoder` und Startordner und Filter in `PhotoFileChooser`; die Fenster prüfen die Systemtests in Abschnitt 5.1. Die Coverage zeigt nur, welcher Code bei den Tests lief, nicht, ob die Assertions das richtige Verhalten prüfen. Deshalb sind die Tests den AK zugeordnet (Abschnitt 2), und die Fehlerfalltests prüfen den Zustand.
 
