@@ -2,7 +2,7 @@
 
 Alle wichtigen Änderungen am Photo Album stehen in dieser Datei. Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/).
 
-## Projektabgabe (Block 7, `final`) – 2026-12-06
+## Projektabgabe (Block 7, `final`) – 2026-12-07
 
 Die Projektversion bleibt `1.1.0`. Der Tag [`v1.1.0`](https://github.com/felix-henry/photo-album-projekt/tree/v1.1.0) kennzeichnet den Release aus Block 6. Der Tag `final` kennzeichnet den Abgabestand einschließlich der folgenden Korrektur. Beide Stände bauen ein `photo-album-1.1.0.jar`. Für die Zuordnung zählt der Git-Tag, von dem das JAR gebaut wurde.
 
